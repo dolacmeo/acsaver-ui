@@ -163,7 +163,7 @@ function fnv1a(text: string): string {
 export function buildAdvancedKeyframes(
   item: NormalizedAdvancedDanmaku,
   stage: StageSize,
-  instanceId = 0,
+  instanceId: string | number = 0,
 ): BuiltAdvancedKeyframes {
   const offset = anchorOffset(item.anchor);
   const hash = fnv1a(item.id);

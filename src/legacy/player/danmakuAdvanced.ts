@@ -198,6 +198,7 @@ export class AdvancedDanmakuLayer {
   private active = new Map<number, ActiveAdvanced>();
   private settings: DanmakuSettings;
   private destroyed = false;
+  private lastSyncMs = -1;
   private readonly onSettings: () => DanmakuSettings;
 
   constructor(stage: HTMLElement, video: HTMLVideoElement, getSettings: () => DanmakuSettings) {
@@ -287,12 +288,14 @@ export class AdvancedDanmakuLayer {
     el.style.animationDuration = durations.join(', ');
     el.style.animationTimingFunction = 'linear';
     el.style.animationDelay = delays.join(', ');
-    el.style.animationFillMode = 'both';
+    // 必须用 forwards 而不是 both：多个动画作用于同一 transform 时，后续动画的 backwards fill
+    // 会覆盖前面正在运行的帧，导致多帧弹幕直接跳到最后一帧的起始状态。
+    el.style.animationFillMode = 'forwards';
     el.style.animationIterationCount = '1';
     if (item.contentType === 1) {
       const img = document.createElement('img');
       img.className = 'danmaku-g-img';
-      img.src = item.content;
+      img.src = item.content.replace(/\s+/g, '');
       img.alt = '';
       img.draggable = false;
       img.style.height = `${item.wordStyle.size}px`;
@@ -328,6 +331,8 @@ export class AdvancedDanmakuLayer {
       if (this.active.size) this.clear();
       return;
     }
+    if (!force && this.video.paused && nowMs === this.lastSyncMs) return;
+    this.lastSyncMs = nowMs;
     let changed = force;
     if (force) this.clear();
     const size = this.stageSize();
@@ -338,7 +343,7 @@ export class AdvancedDanmakuLayer {
       wanted.add(index);
       if (this.active.has(index)) return;
       if (this.active.size >= 50) return;
-      const built = buildAdvancedKeyframes(item, size, this.instanceId);
+      const built = buildAdvancedKeyframes(item, size, `${this.instanceId}_${index}`);
       this.mount(index, item, built, nowMs);
       if (this.active.has(index)) changed = true;
     });

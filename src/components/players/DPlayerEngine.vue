@@ -39,6 +39,16 @@ function destroyPlayer(): void {
   }
   playerSeq++;
   currentVideoUrl = null;
+  pendingState = null;
+}
+
+function safePlay(): void {
+  try {
+    const result = dp?.play?.();
+    if (result && typeof result.catch === 'function') result.catch(() => undefined);
+  } catch {
+    /* ignore */
+  }
 }
 
 function syncDanmaku(): void {
@@ -80,13 +90,7 @@ function applyStateNow(state: PlayerState): void {
     v.muted = Boolean(state.muted);
     v.playbackRate = state.playbackRate || 1;
     v.loop = Boolean(state.loop);
-    if (!state.paused) {
-      try {
-        void dp?.play?.();
-      } catch {
-        /* ignore */
-      }
-    }
+    if (!state.paused) safePlay();
   };
   pendingState = null;
   if (v.readyState >= 1) apply();
@@ -183,11 +187,7 @@ function syncVideo(): void {
       syncDanmaku();
       void updateThumbnails();
       if (props.autoplay) {
-        try {
-          void dp.play?.();
-        } catch {
-          /* ignore */
-        }
+        safePlay();
       } else {
         try {
           dp.pause?.();

@@ -691,6 +691,8 @@ watch(
     duration.value = 0;
     bufferedEnd.value = 0;
     closePanels();
+    normalLayer?.setItems([]);
+    advancedLayer?.setItems([]);
     const v = videoEl.value;
     if (!v) return;
     await nextTick();

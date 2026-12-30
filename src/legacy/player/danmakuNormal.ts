@@ -285,6 +285,7 @@ export class NormalDanmakuLayer {
       this.lastNow = now;
       return;
     }
+    if (this.video.paused && now === this.lastNow) return;
     if (this.lastNow >= 0 && (now < this.lastNow - 200 || now > this.lastNow + 1500)) {
       this.reset(now);
       this.lastNow = now;
