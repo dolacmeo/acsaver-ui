@@ -7,19 +7,29 @@ import type { ArticleDetail, CommentsFile } from '../api/types';
 import { useDetail } from '../composables/useDetail';
 import OldComments from '../components/OldComments.vue';
 import OldErrorState from '../components/OldErrorState.vue';
-import { pageReferer } from '../state/page';
+import { pageBread, pageReferer } from '../state/page';
+import { useDocumentTitle } from '../composables/useDocumentTitle';
 import { formatCount, formatDate, formatDateTime, typeLabel } from '../utils/format';
 
 const route = useRoute();
 const id = computed(() => String(route.params.id ?? ''));
 const { detail, error, loading } = useDetail('article', id);
 const article = computed(() => detail.value as ArticleDetail | null);
+useDocumentTitle(() => article.value?.title ?? '');
 const comments = ref<CommentsFile | null>(null);
 const contentRef = ref<HTMLElement | null>(null);
 let viewer: any = null;
 let seq = 0;
 
-watch(detail, (value) => { if (value) pageReferer.value = value.url; }, { immediate: true });
+watch(detail, (value) => {
+  if (!value) return;
+  pageReferer.value = value.url;
+  const meta = (((value as any).meta) ?? {}) as Record<string, any>;
+  const ch = meta.channel;
+  pageBread.value = ch && typeof ch === 'object'
+    ? { parentName: ch.parentName, name: ch.name, parentId: ch.parentId, id: ch.id }
+    : { parentName: '文章' };
+}, { immediate: true });
 watch(article, async (value) => {
   if (!value) return;
   const my = ++seq;
@@ -59,9 +69,13 @@ const commentTotal = computed(() => comments.value?.total ?? Number(meta.value.c
               <div class="caption"><a id="srcUrl" :href="article.url" target="_blank" rel="noopener">{{ article.title }}</a></div>
               <div class="art-title-census">
                 <div class="article-parent">
-                  <a href="https://www.acfun.cn" target="_blank" rel="noopener" class="art-channel">AcFun</a>
+                  <a :href="meta.channel?.parentId != null ? `https://www.acfun.cn/v/list${meta.channel.parentId}/index.htm` : 'https://www.acfun.cn'" target="_blank" rel="noopener" class="art-channel">{{ meta.channel?.parentName || typeLabel(article.type) }}</a>
                   <span>&nbsp;&gt;&nbsp;</span>
-                  <a class="sort-channel">{{ typeLabel(article.type) }}</a>
+                  <a :href="meta.channel?.id != null ? `https://www.acfun.cn/v/list${meta.channel.id}/index.htm` : 'https://www.acfun.cn'" target="_blank" rel="noopener" class="sort-channel">{{ meta.channel?.name || typeLabel(article.type) }}</a>
+                  <template v-if="meta.realm?.realmName">
+                    <span>&nbsp;&gt;&nbsp;</span>
+                    <a :href="`https://www.acfun.cn/v/as${meta.realm.realmId ?? ''}`" target="_blank" rel="noopener" class="sort-channel">{{ meta.realm.realmName }}</a>
+                  </template>
                 </div>
                 <div class="census-left">
                   <div class="viewcount"><span>阅读量: </span><span class="quanity">{{ formatCount(Number(meta.view_count ?? 0)) }}</span></div>
@@ -120,9 +134,9 @@ const commentTotal = computed(() => comments.value?.total ?? Number(meta.value.c
               </div>
             </div>
             <ul class="up-census">
-              <li class="vote"><div class="count">-</div><div class="type">投稿</div></li>
-              <li class="focus"><div class="count">-</div><div class="type">关注</div></li>
-              <li class="follow"><div class="count">-</div><div class="type">粉丝</div></li>
+              <li class="vote"><div class="count">{{ up?.contribute_count != null ? formatCount(up.contribute_count) : '-' }}</div><div class="type">投稿</div></li>
+              <li class="focus"><div class="count">{{ up?.following_count != null ? formatCount(up.following_count) : '-' }}</div><div class="type">关注</div></li>
+              <li class="follow"><div class="count">{{ up?.fan_count != null ? formatCount(up.fan_count) : '-' }}</div><div class="type">粉丝</div></li>
             </ul>
             <div class="up-operate">
               <div class="focus">关注</div>

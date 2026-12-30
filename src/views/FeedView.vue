@@ -3,7 +3,9 @@ import { onMounted, ref } from 'vue';
 import { fetchDetail, fetchShard } from '../api/client';
 import type { ArticleDetail, ShardItem } from '../api/types';
 import OldMomentCard from '../components/OldMomentCard.vue';
+import { useDocumentTitle } from '../composables/useDocumentTitle';
 
+useDocumentTitle(() => 'AcFun近期保存动态');
 const moments = ref<Array<{ item: ShardItem; detail: ArticleDetail | null }>>([]);
 const loading = ref(true);
 const error = ref<string | null>(null);

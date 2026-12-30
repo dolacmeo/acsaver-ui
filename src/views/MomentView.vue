@@ -7,16 +7,18 @@ import type { ArticleDetail, CommentsFile } from '../api/types';
 import { useDetail } from '../composables/useDetail';
 import OldComments from '../components/OldComments.vue';
 import OldErrorState from '../components/OldErrorState.vue';
-import { pageReferer } from '../state/page';
+import { pageBread, pageReferer } from '../state/page';
+import { useDocumentTitle } from '../composables/useDocumentTitle';
 import { formatCount, formatDateTime } from '../utils/format';
 
 const route = useRoute();
 const id = computed(() => String(route.params.id ?? ''));
 const { detail, error, loading } = useDetail('moment', id);
 const moment = computed(() => detail.value as ArticleDetail | null);
+useDocumentTitle(() => moment.value?.title ?? '');
 const comments = ref<CommentsFile | null>(null);
 let seq = 0;
-watch(detail, (value) => { if (value) pageReferer.value = value.url; }, { immediate: true });
+watch(detail, (value) => { if (value) { pageReferer.value = value.url; pageBread.value = null; } }, { immediate: true });
 watch(moment, (value) => {
   if (!value) return;
   const my = ++seq;

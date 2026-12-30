@@ -13,6 +13,9 @@ export type VideoPartStatus = PartStatus;
 export interface UpRef {
   uid: number | string | null;
   name: string;
+  contribute_count?: number;
+  following_count?: number;
+  fan_count?: number;
 }
 
 export interface MemberRef {

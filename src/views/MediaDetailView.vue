@@ -9,7 +9,8 @@ import OldPlayer from '../components/OldPlayer.vue';
 import OldDanmakuList from '../components/OldDanmakuList.vue';
 import OldComments from '../components/OldComments.vue';
 import OldErrorState from '../components/OldErrorState.vue';
-import { pageReferer } from '../state/page';
+import { pageBread, pageReferer } from '../state/page';
+import { useDocumentTitle } from '../composables/useDocumentTitle';
 import { formatClock, formatCount, formatDate, formatDateTime } from '../utils/format';
 
 const props = defineProps<{ type: 'video' | 'bangumi' }>();
@@ -25,7 +26,15 @@ const danmakuItems = ref<DanmakuItem[]>([]);
 const playerRef = ref<InstanceType<typeof OldPlayer> | null>(null);
 let seq = 0;
 
-watch(detail, (value) => { if (value) pageReferer.value = value.url; }, { immediate: true });
+watch(detail, (value) => {
+  if (!value) return;
+  pageReferer.value = value.url;
+  const meta = (((value as any).meta) ?? {}) as Record<string, any>;
+  const ch = meta.channel;
+  if (props.type === 'bangumi') pageBread.value = { parentName: '番剧' };
+  else if (ch && typeof ch === 'object') pageBread.value = { parentName: ch.parentName, name: ch.name, parentId: ch.parentId, id: ch.id };
+  else pageBread.value = { parentName: '视频' };
+}, { immediate: true });
 watch(() => route.query.part, (value) => {
   const n = Number(value);
   if (Number.isInteger(n) && n >= 0 && n < parts.value.length) currentIndex.value = n;
@@ -38,6 +47,7 @@ const currentTitle = computed(() => {
   if (props.type === 'bangumi' && currentPart.value?.title) return `${d.title}：${currentPart.value.title}`;
   return d.title;
 });
+useDocumentTitle(() => currentTitle.value);
 const up = computed(() => videoDetail.value?.up ?? null);
 const upAvatar = computed(() => {
   const d = videoDetail.value;
@@ -127,7 +137,7 @@ function partDuration(part: VideoPart): string { return part.duration_ms > 0 ? f
               </div>
             </div>
             <div class="up-interactive">
-              <div class="follow-up not-follow">关注</div>
+              <div class="follow-up not-follow">关注{{ up?.fan_count != null ? `&nbsp;${formatCount(up.fan_count)}` : '' }}</div>
             </div>
           </div>
           <div class="content-description">

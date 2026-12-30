@@ -4,8 +4,10 @@ import { fetchDetail, fetchShard } from '../api/client';
 import { mediaUrl } from '../api/paths';
 import type { ShardItem } from '../api/types';
 import { formatCount } from '../utils/format';
+import { useDocumentTitle } from '../composables/useDocumentTitle';
 
 interface Row { item: ShardItem; detail: Record<string, any> | null }
+useDocumentTitle(() => 'AcFun近期保存番剧');
 const rows = ref<Row[]>([]);
 const loading = ref(true);
 const error = ref<string | null>(null);

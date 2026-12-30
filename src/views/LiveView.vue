@@ -8,7 +8,8 @@ import { useDetail } from '../composables/useDetail';
 import OldPlayer from '../components/OldPlayer.vue';
 import OldDanmakuList from '../components/OldDanmakuList.vue';
 import OldErrorState from '../components/OldErrorState.vue';
-import { pageReferer } from '../state/page';
+import { pageBread, pageReferer } from '../state/page';
+import { useDocumentTitle } from '../composables/useDocumentTitle';
 import { formatClock, formatCount, formatDate } from '../utils/format';
 
 const route = useRoute();
@@ -16,12 +17,13 @@ const router = useRouter();
 const id = computed(() => String(route.params.id ?? ''));
 const { detail, error, loading } = useDetail('live', id);
 const live = computed(() => detail.value as LiveDetail | null);
+useDocumentTitle(() => live.value?.title ?? '');
 const sessions = computed<LiveSession[]>(() => live.value?.live.sessions ?? []);
 const currentIndex = ref(0);
 const danmakuItems = ref<DanmakuItem[]>([]);
 const playerRef = ref<InstanceType<typeof OldPlayer> | null>(null);
 let seq = 0;
-watch(detail, (value) => { if (value) pageReferer.value = value.url; }, { immediate: true });
+watch(detail, (value) => { if (value) { pageReferer.value = value.url; pageBread.value = { parentName: '直播' }; } }, { immediate: true });
 watch(() => route.query.session, (value) => {
   const idx = sessions.value.findIndex((s) => s.id === String(value ?? ''));
   if (idx >= 0) currentIndex.value = idx;

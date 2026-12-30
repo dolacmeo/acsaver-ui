@@ -91,7 +91,12 @@ function parseUp(value: unknown, url: string, label: string): UpRef | null {
   if (uid !== null && typeof uid !== 'string' && typeof uid !== 'number') {
     throw invalid(url, `${label}.uid 应为字符串、数字或 null`);
   }
-  return { uid: uid ?? null, name: requireString(obj, 'name', url, `${label}.name`) };
+  const result: UpRef = { uid: uid ?? null, name: requireString(obj, 'name', url, `${label}.name`) };
+  for (const key of ['contribute_count', 'following_count', 'fan_count'] as const) {
+    const value = obj[key];
+    if (typeof value === 'number' && Number.isFinite(value)) result[key] = value;
+  }
+  return result;
 }
 
 function parseMembers(value: unknown, url: string): Record<string, MemberRef> {

@@ -4,11 +4,13 @@ import { fetchDetail, fetchIndex, fetchShard } from '../api/client';
 import { mediaUrl } from '../api/paths';
 import type { AnyDetail, SaverType, ShardItem } from '../api/types';
 import { formatCount, formatDate, typeLabel } from '../utils/format';
+import { useDocumentTitle } from '../composables/useDocumentTitle';
 
 interface Row {
   item: ShardItem;
   detail: AnyDetail | null;
 }
+useDocumentTitle(() => 'AcFun近期保存内容');
 const rows = ref<Row[]>([]);
 const loading = ref(true);
 const error = ref<string | null>(null);

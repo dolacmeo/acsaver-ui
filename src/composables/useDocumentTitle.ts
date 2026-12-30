@@ -1,6 +1,6 @@
 import { onBeforeUnmount, watchEffect } from 'vue';
 
-const BASE_TITLE = 'AcSaver 资料库';
+const BASE_TITLE = 'AcSaver';
 
 export function useDocumentTitle(getTitle: () => string | null | undefined): void {
   watchEffect(() => {

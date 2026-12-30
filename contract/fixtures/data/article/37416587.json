@@ -10,7 +10,10 @@
   "comments": "data/article/37416587.comments.json",
   "up": {
     "uid": 39088,
-    "name": "AcFun 示例UP主"
+    "name": "AcFun 示例UP主",
+    "contribute_count": 10,
+    "following_count": 166,
+    "fan_count": 43
   },
   "cover": "article/37416587/cover.svg",
   "members": {
@@ -28,7 +31,17 @@
     ],
     "view_count": 9876,
     "like_count": 321,
-    "comment_count": 3
+    "comment_count": 3,
+    "channel": {
+      "parentId": 63,
+      "parentName": "文章",
+      "name": "生活",
+      "id": 73
+    },
+    "realm": {
+      "realmId": 5,
+      "realmName": "杂谈"
+    }
   },
   "content": {
     "format": "html",

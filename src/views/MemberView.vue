@@ -5,14 +5,16 @@ import { mediaUrl } from '../api/paths';
 import type { ContributionItem, MemberDetail } from '../api/types';
 import { useDetail } from '../composables/useDetail';
 import OldErrorState from '../components/OldErrorState.vue';
-import { pageReferer } from '../state/page';
+import { pageBread, pageReferer } from '../state/page';
+import { useDocumentTitle } from '../composables/useDocumentTitle';
 import { formatCount, formatDate } from '../utils/format';
 
 const route = useRoute();
 const id = computed(() => String(route.params.id ?? ''));
 const { detail, error, loading } = useDetail('member', id);
 const member = computed(() => detail.value as MemberDetail | null);
-watch(detail, (value) => { if (value) pageReferer.value = value.url; }, { immediate: true });
+useDocumentTitle(() => member.value?.title ?? member.value?.member.name ?? '');
+watch(detail, (value) => { if (value) { pageReferer.value = value.url; pageBread.value = { parentName: 'UP主' }; } }, { immediate: true });
 const profile = computed(() => member.value?.member.profile ?? { video_count: 0, article_count: 0 });
 const avatar = computed(() => mediaUrl(member.value?.member.avatar) ?? '/acassets/img/defaultAvatar.jpg');
 interface Row { kind: 'video' | 'article' | 'album'; item: ContributionItem; index: number }
