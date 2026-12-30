@@ -1,6 +1,6 @@
 # acsaver-ui
 
-AcFun Saver 资料库的本地只读浏览前端：**Vite + Vue 3 + TypeScript + Vue Router（history 模式）**，纯静态 SPA。
+AcFun Saver 资料库的本地只读浏览前端：**Vite + Vue 3 + TypeScript + Vue Router（history 模式）**，纯静态 SPA。界面还原旧 `acsaver` 的 **A 站风格**（旧版 AcFun header/footer、旧 CSS/图片/字体、旧视频/文章/番剧/动态布局、DPlayer 播放器与旧式评论树），只做数据层与交互适配。
 
 - 数据契约：`acfunsdk.saver` schema 1（官方 schema/fixture 已 vendor 到 `contract/sdk/`；`contract/schemas/` 为本仓库示例数据的 draft-07 schema）
 - 数据访问：只读同源 `/data/...` 与 `/media/...`；不发起下载、不写文件、不需要 token
@@ -33,14 +33,16 @@ npm run preview:fixture # http://127.0.0.1:4173/
 
 | 路由 | 页面 |
 | --- | --- |
-| `/` | 资料库首页：读取 `/data/index.json`，按需加载 `/data/index/<type>.json`；类型筛选、标题/UP 搜索、最近保存/最早保存/按标题排序、分批加载 |
-| `/video/:id`、`/bangumi/:id` | 视频/番剧：分P/选集（`?part=0..n` 可深链）、原生 `<video>` + 自绘弹幕层、弹幕开关/透明度/列表（点击跳转）、评论树、UP 信息、场景图雪碧图预览（可折叠） |
-| `/article/:id`、`/moment/:id` | 文章/动态：`content.html` 渲染、正文图片画廊（点击放大）、标签、UP 署名、评论 |
-| `/live/:id` | 直播：场次列表（`?session=<id>` 可深链）、录制 mp4 回放、弹幕日志、失败场次状态 |
-| `/member/:id` | 成员：资料/头像/签名、资料统计、首屏投稿快照（视频/文章/相册，`complete` 标记） |
+| `/` | 旧版「近期保存」首页：AcFun Cache 标题、`rlist` 内容/Up主双栏列表（读取 index + 各分片 + 详情） |
+| `/anime` | 旧版番剧列表：`ac-grid`/`ac-mod-ul` 封面墙 |
+| `/feed` | 旧版动态流：`ac-member`/`ac-member-feed` 卡片流 |
+| `/video/:id`、`/bangumi/:id` | 旧版视频/番剧双栏布局：左侧播放器、视频信息、UP 主、简介与旧式评论树；右侧旧弹幕列表与分段/选集列表；DPlayer 播放 + 本地弹幕覆盖层 |
+| `/article/:id`、`/moment/:id` | 旧版文章双栏/动态卡片布局：`content.html` 渲染、正文图片（Viewer 灯箱）、标签、UP 信息、旧式评论 |
+| `/live/:id` | 旧版视频双栏样式：场次列表（`?session=<id>` 可深链）、录制回放、弹幕列表、失败场次提示 |
+| `/member/:id` | 旧版 `up-card` 风格：资料/头像/签名、统计与首屏投稿快照 |
 | 其他路径 | 404 页面 |
 
-状态处理：加载骨架/加载文案、空数据（资料库为空、筛选无结果、无评论、无弹幕、无场次、无投稿）、数据文件 404 错误页、schema 不匹配错误页、数据格式错误页、网络/HTTP 错误（可重试）。评论或弹幕文件若出现 schema 不匹配，会通过 `fatal` 事件升级为整页错误页。
+状态处理：旧式 loading、空数据文案、旧 `error.css` 404 页面、schema 不匹配/数据格式/网络错误页。
 
 ## 数据访问约束
 
@@ -59,13 +61,14 @@ acsaver-ui/
 ├── index.html
 ├── package.json / package-lock.json
 ├── tsconfig.json / vite.config.ts
-├── public/favicon.svg
+├── public/acassets/          # 旧 acsaver assets：css/img/font/DPlayer/viewer/favicon
 ├── scripts/
 │   ├── make-manifest.mjs      # 扫描 dist 生成 manifest.json；--zip 用 Node 内置 zlib 生成 zip
 │   ├── test-contract.mjs      # Ajv schema 校验 + index↔shard↔detail↔comments/danmaku 一致性检查
 │   └── fixture-server.mjs     # 本地示例预览服务（开发辅助，不参与构建）
 ├── contract/
-│   ├── schemas/               # index / shard / detail / comments / danmaku / scenes JSON Schema (draft-07)
+│   ├── sdk/                   # 从 acfunsdk vendor 的官方 schema/fixture（11 schemas + 15 fixtures）
+│   ├── schemas/               # 本仓库示例 fixture 的 schema
 │   └── fixtures/
 │       ├── data/index.json、data/index/<type>.json、data/<type>/<id>.json ...
 │       ├── video/ bangumi/ article/ moment/ live/ member/  # 示例媒体（SVG 图片 + 8 秒小 MP4）
