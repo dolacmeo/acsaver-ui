@@ -6,6 +6,7 @@ import { mediaUrl } from '../api/paths';
 import type { ArticleDetail, CommentsFile } from '../api/types';
 import { useDetail } from '../composables/useDetail';
 import OldComments from '../components/OldComments.vue';
+import OldRecommend from '../components/OldRecommend.vue';
 import OldErrorState from '../components/OldErrorState.vue';
 import { pageBread, pageReferer } from '../state/page';
 import { useDocumentTitle } from '../composables/useDocumentTitle';
@@ -130,7 +131,7 @@ const commentTotal = computed(() => comments.value?.total ?? Number(meta.value.c
               </a>
               <div class="upname">
                 <a class="name float" :href="up?.uid != null ? `https://www.acfun.cn/u/${up.uid}` : 'https://www.acfun.cn'" target="_blank" rel="noopener">{{ up?.name || 'AcFun UP主' }}</a>
-                <div class="desc"></div>
+                <div class="desc">{{ up?.signature || '' }}</div>
               </div>
             </div>
             <ul class="up-census">
@@ -143,6 +144,7 @@ const commentTotal = computed(() => comments.value?.total ?? Number(meta.value.c
               <a class="mail" :href="up?.uid != null ? `https://message.acfun.cn/im?targetid=${up.uid}` : 'https://message.acfun.cn'" target="_blank" rel="noopener">私信</a>
             </div>
           </section>
+          <OldRecommend variant="article" :current-id="String(article.id)" />
         </div>
       </div>
     </section>

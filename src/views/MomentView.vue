@@ -15,7 +15,8 @@ const route = useRoute();
 const id = computed(() => String(route.params.id ?? ''));
 const { detail, error, loading } = useDetail('moment', id);
 const moment = computed(() => detail.value as ArticleDetail | null);
-useDocumentTitle(() => moment.value?.title ?? '');
+const up = computed(() => moment.value?.up ?? null);
+useDocumentTitle(() => `${up.value?.name || ''}动态`);
 const comments = ref<CommentsFile | null>(null);
 let seq = 0;
 watch(detail, (value) => { if (value) { pageReferer.value = value.url; pageBread.value = null; } }, { immediate: true });
@@ -26,7 +27,6 @@ watch(moment, (value) => {
     fetchComments(value.comments, 'moment', value.id).then((file) => { if (my === seq) comments.value = file; }).catch(() => undefined);
   }
 }, { immediate: true });
-const up = computed(() => moment.value?.up ?? null);
 const meta = computed(() => (moment.value?.meta ?? {}) as Record<string, any>);
 const avatar = computed(() => {
   const d = moment.value;
@@ -49,6 +49,7 @@ const imageClass = computed(() => `member-feed-moment-image member-feed-moment-i
             <div class="feed-up-avatar">
               <a :href="up?.uid != null ? `https://www.acfun.cn/u/${up.uid}` : 'https://www.acfun.cn'" target="_blank" rel="noopener">
                 <img :src="avatar" :alt="up?.name || ''" @error="($event.target as HTMLImageElement).src = '/acassets/img/defaultAvatar.jpg'" />
+                <div class="live-status">直播</div>
               </a>
             </div>
             <div class="feed-up-info">
@@ -89,12 +90,26 @@ const imageClass = computed(() => `member-feed-moment-image member-feed-moment-i
             <div class="feed-interactive-repost">
               <span class="ac-icon"><i class="iconfont">&#xe628;</i></span>
               <span>{{ formatCount(Number(meta.share_count ?? 0)) }}</span>
+              <div class="ac-trigger-content" data-popper-placement="bottom-start">
+                <div class="member-feed-share">
+                  <div class="share-title">分享本动态给朋友吧</div>
+                  <div class="share-action-area">
+                    <div class="share-action-area-left"><div class="qrcode"><img src="/acassets/img/logo-gray.png" alt="" /></div><p>打开右侧app</p><p>扫码转发</p></div>
+                    <div class="share-action-area-right">
+                      <div class="share-type"><a class="share-icon acfun-app"></a><a title="分享到百度贴吧" class="share-icon bds_tieba"></a><a title="分享到新浪微博" class="share-icon weibo bds_tsina"></a><a title="分享到QQ空间" class="share-icon qzone bds_qzone"></a></div>
+                      <p>分享动态到博客或论坛</p>
+                      <div class="share-copy"><input aria-label="" readonly class="share-copy-content" :value="moment.url" /><div class="share-copy-btn">复制动态地址</div></div>
+                    </div>
+                  </div>
+                </div>
+              </div>
             </div>
           </div>
           <div class="pagelet_newcomment">
             <OldComments :comments="comments" :referer="moment.url" />
           </div>
         </div>
+        <div class="feed-more"><span class="ac-icon"><i class="iconfont">&#xe167;</i></span></div>
       </div>
     </div>
   </div>

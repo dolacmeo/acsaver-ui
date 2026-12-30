@@ -96,6 +96,7 @@ function parseUp(value: unknown, url: string, label: string): UpRef | null {
     const value = obj[key];
     if (typeof value === 'number' && Number.isFinite(value)) result[key] = value;
   }
+  if (typeof obj.signature === 'string') result.signature = obj.signature;
   return result;
 }
 
@@ -407,11 +408,13 @@ function parseCommentUser(value: unknown, url: string, label: string): CommentUs
   if (uid !== null && uid !== undefined && typeof uid !== 'string' && typeof uid !== 'number') {
     throw invalid(url, `${label}.uid 应为字符串、数字或 null`);
   }
-  return {
+  const user: CommentUser = {
     uid: uid ?? null,
     name: requireString(obj, 'name', url, `${label}.name`),
     avatar: nullableString(obj, 'avatar', url, `${label}.avatar`),
   };
+  if (typeof obj.avatar_url === 'string') user.avatar_url = obj.avatar_url;
+  return user;
 }
 
 function parseCommentEntry(value: unknown, url: string, label: string): CommentEntry {
@@ -420,7 +423,7 @@ function parseCommentEntry(value: unknown, url: string, label: string): CommentE
   const likeCount = obj.like_count;
   if (typeof replyCount !== 'number') throw invalid(url, `${label}.reply_count 应为数字`);
   if (typeof likeCount !== 'number') throw invalid(url, `${label}.like_count 应为数字`);
-  return {
+  const entry: CommentEntry = {
     id: requireString(obj, 'id', url, `${label}.id`),
     parent_id: nullableString(obj, 'parent_id', url, `${label}.parent_id`),
     user: parseCommentUser(obj.user, url, `${label}.user`),
@@ -430,6 +433,12 @@ function parseCommentEntry(value: unknown, url: string, label: string): CommentE
     like_count: likeCount,
     reply_count: replyCount,
   };
+  if (typeof obj.floor === 'number') entry.floor = obj.floor;
+  if (typeof obj.device_model === 'string') entry.device_model = obj.device_model;
+  if (typeof obj.name_color === 'number') entry.name_color = obj.name_color;
+  if (typeof obj.reply_to_uid === 'string') entry.reply_to_uid = obj.reply_to_uid;
+  if (typeof obj.reply_to_name === 'string') entry.reply_to_name = obj.reply_to_name;
+  return entry;
 }
 
 function parseComments(value: unknown, url: string, type: SaverType, id: string): CommentsFile {

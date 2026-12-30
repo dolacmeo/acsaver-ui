@@ -10,13 +10,17 @@
       "user": {
         "uid": 39088,
         "name": "AcFun 示例UP主",
-        "avatar": "member/39088/avatar.svg"
+        "avatar": "member/39088/avatar.svg",
+        "avatar_url": null
       },
       "content": "前排支持，本地资料库太方便了！",
       "html": "<p>前排支持，本地资料库太方便了！</p>",
       "time": 1785000100,
       "like_count": 12,
-      "reply_count": 1
+      "reply_count": 1,
+      "floor": 60,
+      "device_model": "AcFun",
+      "name_color": 0
     }
   ],
   "root": [
@@ -26,13 +30,17 @@
       "user": {
         "uid": 39088,
         "name": "AcFun 示例UP主",
-        "avatar": "member/39088/avatar.svg"
+        "avatar": "member/39088/avatar.svg",
+        "avatar_url": null
       },
       "content": "前排支持，本地资料库太方便了！",
       "html": "<p>前排支持，本地资料库太方便了！</p>",
       "time": 1785000100,
       "like_count": 12,
-      "reply_count": 1
+      "reply_count": 1,
+      "floor": 59,
+      "device_model": "AcFun",
+      "name_color": 0
     },
     {
       "id": "102",
@@ -40,13 +48,17 @@
       "user": {
         "uid": 20002,
         "name": "路过的动态作者",
-        "avatar": "member/20002/avatar.svg"
+        "avatar": "member/20002/avatar.svg",
+        "avatar_url": null
       },
       "content": "P1 的弹幕和场景图都能正常显示，赞。",
       "html": "<p>P1 的弹幕和场景图都能正常显示，<strong>赞</strong>。</p>",
       "time": 1785000200,
       "like_count": 5,
-      "reply_count": 2
+      "reply_count": 2,
+      "floor": 58,
+      "device_model": "AcFun",
+      "name_color": 0
     },
     {
       "id": "103",
@@ -54,13 +66,17 @@
       "user": {
         "uid": 12345,
         "name": "直播示例主播",
-        "avatar": "member/12345/avatar.svg"
+        "avatar": "member/12345/avatar.svg",
+        "avatar_url": null
       },
       "content": "P2 显示为失败分P，正好测试 partial 状态。",
       "html": "<p>P2 显示为失败分P，正好测试 partial 状态。</p>",
       "time": 1785000300,
       "like_count": 1,
-      "reply_count": 0
+      "reply_count": 0,
+      "floor": 57,
+      "device_model": "AcFun",
+      "name_color": 0
     }
   ],
   "sub": {
@@ -77,7 +93,9 @@
         "html": "<p>同感，断网也能看。</p>",
         "time": 1785000400,
         "like_count": 2,
-        "reply_count": 0
+        "reply_count": 0,
+        "floor": 1,
+        "device_model": "AcFun"
       }
     ],
     "102": [
@@ -93,7 +111,9 @@
         "html": "<p>感谢反馈！</p>",
         "time": 1785000500,
         "like_count": 3,
-        "reply_count": 0
+        "reply_count": 0,
+        "floor": 1,
+        "device_model": "AcFun"
       },
       {
         "id": "203",
@@ -107,7 +127,9 @@
         "html": "<p>场景图预览也很清晰。</p>",
         "time": 1785000600,
         "like_count": 1,
-        "reply_count": 0
+        "reply_count": 0,
+        "floor": 1,
+        "device_model": "AcFun"
       }
     ]
   }

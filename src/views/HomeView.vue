@@ -24,9 +24,9 @@ function coverOf(row: Row): string {
   const d = detailOf(row);
   return mediaUrl(d.cover ?? row.item.cover) ?? '/acassets/img/default_cover.png';
 }
-function upOf(row: Row): { uid?: number | string | null; name?: string } {
+function upOf(row: Row): { uid?: number | string | null; name?: string; following_count?: number; fan_count?: number; signature?: string } {
   const d = detailOf(row);
-  return (d.up ?? row.item.up ?? {}) as { uid?: number | string | null; name?: string };
+  return (d.up ?? row.item.up ?? {}) as { uid?: number | string | null; name?: string; following_count?: number; fan_count?: number; signature?: string };
 }
 function avatarOf(row: Row): string {
   const d = detailOf(row);
@@ -61,7 +61,20 @@ function danmakuOf(row: Row): string {
   return formatCount(Number(row.item.summary?.danmaku ?? 0));
 }
 function channelOf(row: Row): string {
+  const d = detailOf(row);
+  const ch = d.meta?.channel;
+  if (ch && typeof ch === 'object') {
+    if (row.item.type === 'article') {
+      const realm = d.meta?.realm?.realmName;
+      return [realm, ch.name].filter(Boolean).join(' / ') || typeLabel(row.item.type);
+    }
+    return [ch.name, ch.parentName].filter(Boolean).join(' / ') || typeLabel(row.item.type);
+  }
   return typeLabel(row.item.type);
+}
+function stowOf(row: Row): string {
+  const d = detailOf(row);
+  return formatCount(Number(d.meta?.stow_count ?? 0));
 }
 
 onMounted(async () => {
@@ -71,11 +84,12 @@ onMounted(async () => {
     const shards = await Promise.all(types.map((t) => fetchShard(t).catch(() => null)));
     const items: ShardItem[] = [];
     for (const shard of shards) { if (shard) items.push(...shard.items); }
-    items.sort((a, b) => b.saved_at - a.saved_at);
-    rows.value = items.map((item) => ({ item, detail: null }));
-    const details = await Promise.all(items.map((item) =>
+    const homeItems = items.filter((item) => item.type === 'video' || item.type === 'article');
+    homeItems.sort((a, b) => b.saved_at - a.saved_at);
+    rows.value = homeItems.map((item) => ({ item, detail: null }));
+    const details = await Promise.all(homeItems.map((item) =>
       fetchDetail(item.type, item.id).catch(() => null)));
-    rows.value = items.map((item, i) => ({ item, detail: details[i] }));
+    rows.value = homeItems.map((item, i) => ({ item, detail: details[i] }));
   } catch (cause) {
     error.value = cause instanceof Error ? cause.message : String(cause);
   } finally {
@@ -125,7 +139,8 @@ onMounted(async () => {
               <span class="pts"><span class="icon shallow-gray ac-icon"><i class="iconfont">&#xe2f5;</i></span>{{ timeOf(row) }}</span>
               <span class="pts"><span class="icon ac-icon"><i class="iconfont" v-html="TYPE_ICON[row.item.type] || '&#xe164;'"></i></span>{{ viewOf(row) }}</span>
               <span class="pts shallow-gray"><span class="icon ac-icon"><i class="iconfont">&#xe627;</i></span>{{ commentOf(row) }}</span>
-              <span class="pts shallow-gray"><span class="icon ac-icon"><i class="iconfont">&#xe161;</i></span>{{ danmakuOf(row) }}</span>
+              <span v-if="row.item.type === 'article'" class="pts shallow-gray"><span class="icon ac-icon"><i class="iconfont">&#xe160;</i></span>{{ stowOf(row) }}</span>
+              <span v-else class="pts shallow-gray"><span class="icon ac-icon"><i class="iconfont">&#xe161;</i></span>{{ danmakuOf(row) }}</span>
               <span class="pts"><span class="icon ac-icon"><i class="iconfont">&#xe15c;</i></span>{{ channelOf(row) }}</span>
             </div>
           </div>
@@ -136,10 +151,10 @@ onMounted(async () => {
           </a>
           <div class="up-card__info">
             <a class="name" target="_blank" rel="noopener" :href="upOf(row).uid != null ? `https://www.acfun.cn/u/${upOf(row).uid}` : 'https://www.acfun.cn'">{{ upOf(row).name || 'AcFun UP主' }}</a>
-            <p class="sign">{{ typeLabel(row.item.type) }} · 保存于 {{ formatDate(row.item.saved_at) }}</p>
+            <p class="sign">{{ upOf(row).signature || '' }}</p>
             <div class="extra">
-              <span class="pts"><span class="icon ac-icon"><i class="iconfont">&#xe155;</i></span>{{ row.item.summary?.parts ?? 0 }}</span>
-              <span class="pts"><span class="icon ac-icon"><i class="iconfont">&#xe15b;</i></span>{{ row.item.summary?.videos ?? row.item.summary?.articles ?? 0 }}</span>
+              <span class="pts"><span class="icon ac-icon"><i class="iconfont">&#xe15b;</i></span>{{ upOf(row).following_count != null ? formatCount(upOf(row).following_count) : '' }}</span>
+              <span class="pts"><span class="icon ac-icon"><i class="iconfont">&#xe155;</i></span>{{ upOf(row).fan_count != null ? formatCount(upOf(row).fan_count) : '' }}</span>
             </div>
           </div>
         </div>

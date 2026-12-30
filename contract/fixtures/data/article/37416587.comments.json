@@ -11,13 +11,17 @@
       "user": {
         "uid": 20002,
         "name": "路过的动态作者",
-        "avatar": "member/20002/avatar.svg"
+        "avatar": "member/20002/avatar.svg",
+        "avatar_url": null
       },
       "content": "排版很舒服，正文图片也能正常加载。",
       "html": "<p>排版很舒服，正文图片也能正常加载。</p>",
       "time": 1785100000,
       "like_count": 8,
-      "reply_count": 0
+      "reply_count": 0,
+      "floor": 60,
+      "device_model": "AcFun",
+      "name_color": 0
     },
     {
       "id": "302",
@@ -25,13 +29,17 @@
       "user": {
         "uid": 12345,
         "name": "直播示例主播",
-        "avatar": "member/12345/avatar.svg"
+        "avatar": "member/12345/avatar.svg",
+        "avatar_url": null
       },
       "content": "只读设计很安心。",
       "html": "<p>只读设计很安心。</p>",
       "time": 1785100100,
       "like_count": 4,
-      "reply_count": 0
+      "reply_count": 0,
+      "floor": 59,
+      "device_model": "AcFun",
+      "name_color": 0
     },
     {
       "id": "303",
@@ -39,13 +47,17 @@
       "user": {
         "uid": 39088,
         "name": "AcFun 示例UP主",
-        "avatar": "member/39088/avatar.svg"
+        "avatar": "member/39088/avatar.svg",
+        "avatar_url": null
       },
       "content": "感谢阅读！",
       "html": "<p>感谢阅读！</p>",
       "time": 1785100200,
       "like_count": 2,
-      "reply_count": 0
+      "reply_count": 0,
+      "floor": 58,
+      "device_model": "AcFun",
+      "name_color": 0
     }
   ],
   "sub": {}

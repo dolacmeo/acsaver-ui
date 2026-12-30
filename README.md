@@ -1,6 +1,6 @@
 # acsaver-ui
 
-AcFun Saver 资料库的本地只读浏览前端：**Vite + Vue 3 + TypeScript + Vue Router（history 模式）**，纯静态 SPA。界面还原旧 `acsaver` 的 **A 站风格**（旧版 AcFun header/footer、旧 CSS/图片/字体、旧视频/文章/番剧/动态布局、DPlayer 播放器与旧式评论树），只做数据层与交互适配。
+AcFun Saver 资料库的本地只读浏览前端：**Vite + Vue 3 + TypeScript + Vue Router（history 模式）**，纯静态 SPA。界面还原旧 `acsaver` 的 **A 站风格**（旧版 AcFun header/footer、旧 CSS/图片/字体/UBB 表情、旧视频/文章/番剧/动态布局、DPlayer 播放器与旧式评论树/评论分页），只做数据层与交互适配。
 
 - 数据契约：`acfunsdk.saver` schema 1（官方 schema/fixture 已 vendor 到 `contract/sdk/`；`contract/schemas/` 为本仓库示例数据的 draft-07 schema）
 - 数据访问：只读同源 `/data/...` 与 `/media/...`；不发起下载、不写文件、不需要 token

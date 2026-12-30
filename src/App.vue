@@ -26,7 +26,6 @@ watch(() => route.name, applyPageCss, { immediate: true });
 onBeforeUnmount(() => cssLink?.remove());
 
 const isMain = computed(() => ['home', 'anime', 'feed'].includes(String(route.name)));
-const showToolbar = computed(() => !isMain.value);
 const mainStyle = computed(() => (isMain.value ? { margin: '60px 0 0' } : undefined));
 const logoLink = computed(() => route.name === 'moment' ? '/feed' : route.name === 'bangumi' ? '/anime' : '/');
 const channelHref = (id: number | string | undefined, fallback = 'https://www.acfun.cn') =>
@@ -109,9 +108,9 @@ function toComment() {
       <p>Copyright © 2007-{{ new Date().getFullYear() }} AcFun. 保留所有权利</p>
     </div></div></div>
   </div>
-  <div v-if="showToolbar" id="pagelet_toolbar" style="visibility: visible">
+  <div id="pagelet_toolbar" style="visibility: visible">
     <div id="toolbar" class="toolbar showAll">
-      <a href="javascript:void(0)" @click="toComment"><div id="to-comm" title="前往评论" class="icon icon-to-comm tool-item tool-to-comm"><span class="pts"></span></div></a>
+      <a v-if="!isMain" href="javascript:void(0)" @click="toComment"><div id="to-comm" title="前往评论" class="icon icon-to-comm tool-item tool-to-comm"><span class="pts"></span></div></a>
       <a href="javascript:void(0)" @click="toTop"><div id="to-top" title="返回顶部" class="icon icon-arrow-slim-up tool-item tool-to-top toBottom"></div></a>
     </div>
   </div>

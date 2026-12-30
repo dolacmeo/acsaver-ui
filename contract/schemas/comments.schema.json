@@ -95,6 +95,12 @@
                     "type": "null"
                   }
                 ]
+              },
+              "avatar_url": {
+                "type": [
+                  "string",
+                  "null"
+                ]
               }
             },
             "additionalProperties": true
@@ -116,6 +122,21 @@
           "reply_count": {
             "type": "integer",
             "minimum": 0
+          },
+          "floor": {
+            "type": "integer"
+          },
+          "device_model": {
+            "type": "string"
+          },
+          "name_color": {
+            "type": "integer"
+          },
+          "reply_to_uid": {
+            "type": "string"
+          },
+          "reply_to_name": {
+            "type": "string"
           }
         },
         "additionalProperties": true
@@ -181,6 +202,12 @@
                     "type": "null"
                   }
                 ]
+              },
+              "avatar_url": {
+                "type": [
+                  "string",
+                  "null"
+                ]
               }
             },
             "additionalProperties": true
@@ -202,6 +229,21 @@
           "reply_count": {
             "type": "integer",
             "minimum": 0
+          },
+          "floor": {
+            "type": "integer"
+          },
+          "device_model": {
+            "type": "string"
+          },
+          "name_color": {
+            "type": "integer"
+          },
+          "reply_to_uid": {
+            "type": "string"
+          },
+          "reply_to_name": {
+            "type": "string"
           }
         },
         "additionalProperties": true
@@ -269,6 +311,12 @@
                       "type": "null"
                     }
                   ]
+                },
+                "avatar_url": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
                 }
               },
               "additionalProperties": true
@@ -290,6 +338,21 @@
             "reply_count": {
               "type": "integer",
               "minimum": 0
+            },
+            "floor": {
+              "type": "integer"
+            },
+            "device_model": {
+              "type": "string"
+            },
+            "name_color": {
+              "type": "integer"
+            },
+            "reply_to_uid": {
+              "type": "string"
+            },
+            "reply_to_name": {
+              "type": "string"
             }
           },
           "additionalProperties": true

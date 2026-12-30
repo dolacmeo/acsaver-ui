@@ -16,6 +16,7 @@ export interface UpRef {
   contribute_count?: number;
   following_count?: number;
   fan_count?: number;
+  signature?: string;
 }
 
 export interface MemberRef {
@@ -218,6 +219,7 @@ export interface CommentUser {
   uid: number | string | null;
   name: string;
   avatar: string | null;
+  avatar_url?: string | null;
 }
 
 export interface CommentEntry {
@@ -229,6 +231,11 @@ export interface CommentEntry {
   time: number;
   like_count: number;
   reply_count: number;
+  floor?: number;
+  device_model?: string;
+  name_color?: number;
+  reply_to_uid?: string;
+  reply_to_name?: string;
 }
 
 export interface CommentsFile {
