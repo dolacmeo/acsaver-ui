@@ -1,0 +1,170 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "urn:acsaver:schema:1:shard",
+  "title": "acsaver data/index/<type>.json",
+  "type": "object",
+  "required": [
+    "schema",
+    "type",
+    "updated_at",
+    "items"
+  ],
+  "properties": {
+    "schema": {
+      "const": 1
+    },
+    "type": {
+      "enum": [
+        "video",
+        "bangumi",
+        "article",
+        "moment",
+        "live",
+        "member"
+      ]
+    },
+    "updated_at": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "items": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "type",
+          "id",
+          "title",
+          "up",
+          "cover",
+          "saved_at",
+          "status",
+          "detail",
+          "summary"
+        ],
+        "properties": {
+          "type": {
+            "enum": [
+              "video",
+              "bangumi",
+              "article",
+              "moment",
+              "live",
+              "member"
+            ]
+          },
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^[^/\\\\]+$"
+          },
+          "title": {
+            "type": "string"
+          },
+          "up": {
+            "anyOf": [
+              {
+                "type": "null"
+              },
+              {
+                "type": "object",
+                "required": [
+                  "uid",
+                  "name"
+                ],
+                "properties": {
+                  "uid": {
+                    "anyOf": [
+                      {
+                        "type": "integer"
+                      },
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "name": {
+                    "type": "string"
+                  }
+                },
+                "additionalProperties": true
+              }
+            ]
+          },
+          "cover": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "pattern": "^(?!/)(?![A-Za-z]:)(?!.*//)(?!.*\\\\)(?!.*(?:^|/)\\.\\.(?:/|$))(?!.*:).+$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "saved_at": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "status": {
+            "enum": [
+              "ok",
+              "partial"
+            ]
+          },
+          "detail": {
+            "type": "string",
+            "pattern": "^data/(video|bangumi|article|moment|live|member)/[^/\\\\]+\\.json$"
+          },
+          "summary": {
+            "anyOf": [
+              {
+                "type": "null"
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "parts": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "comments": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "danmaku": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "images": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "videos": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "articles": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "albums": {
+                    "type": "integer",
+                    "minimum": 0
+                  }
+                },
+                "additionalProperties": true
+              }
+            ]
+          }
+        },
+        "additionalProperties": true
+      }
+    }
+  },
+  "additionalProperties": true
+}

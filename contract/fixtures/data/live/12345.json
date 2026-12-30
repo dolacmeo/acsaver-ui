@@ -1,0 +1,53 @@
+{
+  "schema": 1,
+  "type": "live",
+  "id": "12345",
+  "saved_at": 1790003200,
+  "title": "深夜电台 · 录播存档",
+  "url": "https://live.acfun.cn/live/12345",
+  "status": "ok",
+  "raw": "live/12345/data/raw.json",
+  "comments": null,
+  "up": {
+    "uid": 12345,
+    "name": "直播示例主播"
+  },
+  "cover": "live/12345/cover.svg",
+  "members": {
+    "12345": {
+      "name": "直播示例主播",
+      "avatar": "member/12345/avatar.svg"
+    }
+  },
+  "live": {
+    "uid": 12345,
+    "name": "直播示例主播",
+    "avatar": "member/12345/avatar.svg",
+    "sessions": [
+      {
+        "id": "12345_1790000000",
+        "title": "深夜电台 · 第 1 场",
+        "start_time": 1790000000,
+        "end_time": 1790003600,
+        "status": "ok",
+        "error": null,
+        "recording": {
+          "path": "live/12345/12345_1790000000.mp4",
+          "mime": "video/mp4",
+          "size": 269568
+        },
+        "danmaku": "data/live/12345.12345_1790000000.danmaku.json"
+      },
+      {
+        "id": "12345_1789990000",
+        "title": "深夜电台 · 第 2 场（录制失败示例）",
+        "start_time": 1789990000,
+        "end_time": 1789991800,
+        "status": "failed",
+        "error": "录制进程异常退出（示例）",
+        "recording": null,
+        "danmaku": null
+      }
+    ]
+  }
+}

@@ -1,0 +1,114 @@
+{
+  "schema": 1,
+  "type": "video",
+  "id": "4741185",
+  "total": 6,
+  "hot": [
+    {
+      "id": "101",
+      "parent_id": null,
+      "user": {
+        "uid": 39088,
+        "name": "AcFun 示例UP主",
+        "avatar": "member/39088/avatar.svg"
+      },
+      "content": "前排支持，本地资料库太方便了！",
+      "html": "<p>前排支持，本地资料库太方便了！</p>",
+      "time": 1785000100,
+      "like_count": 12,
+      "reply_count": 1
+    }
+  ],
+  "root": [
+    {
+      "id": "101",
+      "parent_id": null,
+      "user": {
+        "uid": 39088,
+        "name": "AcFun 示例UP主",
+        "avatar": "member/39088/avatar.svg"
+      },
+      "content": "前排支持，本地资料库太方便了！",
+      "html": "<p>前排支持，本地资料库太方便了！</p>",
+      "time": 1785000100,
+      "like_count": 12,
+      "reply_count": 1
+    },
+    {
+      "id": "102",
+      "parent_id": null,
+      "user": {
+        "uid": 20002,
+        "name": "路过的动态作者",
+        "avatar": "member/20002/avatar.svg"
+      },
+      "content": "P1 的弹幕和场景图都能正常显示，赞。",
+      "html": "<p>P1 的弹幕和场景图都能正常显示，<strong>赞</strong>。</p>",
+      "time": 1785000200,
+      "like_count": 5,
+      "reply_count": 2
+    },
+    {
+      "id": "103",
+      "parent_id": null,
+      "user": {
+        "uid": 12345,
+        "name": "直播示例主播",
+        "avatar": "member/12345/avatar.svg"
+      },
+      "content": "P2 显示为失败分P，正好测试 partial 状态。",
+      "html": "<p>P2 显示为失败分P，正好测试 partial 状态。</p>",
+      "time": 1785000300,
+      "like_count": 1,
+      "reply_count": 0
+    }
+  ],
+  "sub": {
+    "101": [
+      {
+        "id": "201",
+        "parent_id": "101",
+        "user": {
+          "uid": 20002,
+          "name": "路过的动态作者",
+          "avatar": "member/20002/avatar.svg"
+        },
+        "content": "同感，断网也能看。",
+        "html": "<p>同感，断网也能看。</p>",
+        "time": 1785000400,
+        "like_count": 2,
+        "reply_count": 0
+      }
+    ],
+    "102": [
+      {
+        "id": "202",
+        "parent_id": "102",
+        "user": {
+          "uid": 39088,
+          "name": "AcFun 示例UP主",
+          "avatar": "member/39088/avatar.svg"
+        },
+        "content": "感谢反馈！",
+        "html": "<p>感谢反馈！</p>",
+        "time": 1785000500,
+        "like_count": 3,
+        "reply_count": 0
+      },
+      {
+        "id": "203",
+        "parent_id": "102",
+        "user": {
+          "uid": 12345,
+          "name": "直播示例主播",
+          "avatar": "member/12345/avatar.svg"
+        },
+        "content": "场景图预览也很清晰。",
+        "html": "<p>场景图预览也很清晰。</p>",
+        "time": 1785000600,
+        "like_count": 1,
+        "reply_count": 0
+      }
+    ]
+  }
+}

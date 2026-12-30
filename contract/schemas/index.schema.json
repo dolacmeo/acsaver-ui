@@ -1,0 +1,92 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "urn:acsaver:schema:1:index",
+  "title": "acsaver data/index.json",
+  "type": "object",
+  "required": [
+    "schema",
+    "updated_at",
+    "counts",
+    "shards"
+  ],
+  "properties": {
+    "schema": {
+      "const": 1
+    },
+    "updated_at": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "counts": {
+      "type": "object",
+      "required": [
+        "video",
+        "bangumi",
+        "article",
+        "moment",
+        "live",
+        "member"
+      ],
+      "properties": {
+        "video": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "bangumi": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "article": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "moment": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "live": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "member": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "additionalProperties": true
+    },
+    "shards": {
+      "type": "object",
+      "required": [
+        "video",
+        "bangumi",
+        "article",
+        "moment",
+        "live",
+        "member"
+      ],
+      "properties": {
+        "video": {
+          "const": "data/index/video.json"
+        },
+        "bangumi": {
+          "const": "data/index/bangumi.json"
+        },
+        "article": {
+          "const": "data/index/article.json"
+        },
+        "moment": {
+          "const": "data/index/moment.json"
+        },
+        "live": {
+          "const": "data/index/live.json"
+        },
+        "member": {
+          "const": "data/index/member.json"
+        }
+      },
+      "additionalProperties": true
+    }
+  },
+  "additionalProperties": true
+}

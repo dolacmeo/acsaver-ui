@@ -1,0 +1,28 @@
+{
+  "schema": 1,
+  "type": "member",
+  "updated_at": 1790003600,
+  "items": [
+    {
+      "type": "member",
+      "id": "39088",
+      "title": "AcFun 示例UP主",
+      "up": {
+        "uid": 39088,
+        "name": "AcFun 示例UP主"
+      },
+      "cover": "member/39088/avatar.svg",
+      "saved_at": 1790003100,
+      "status": "ok",
+      "detail": "data/member/39088.json",
+      "summary": {
+        "parts": 0,
+        "comments": 0,
+        "danmaku": 0,
+        "videos": 1,
+        "articles": 1,
+        "albums": 1
+      }
+    }
+  ]
+}

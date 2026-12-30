@@ -1,0 +1,38 @@
+{
+  "schema": 1,
+  "type": "moment",
+  "id": "556677",
+  "saved_at": 1790003300,
+  "title": "今天也在认真记录生活",
+  "url": "https://www.acfun.cn/moment/556677",
+  "status": "ok",
+  "raw": "moment/556677/data/raw.json",
+  "comments": null,
+  "up": {
+    "uid": 20002,
+    "name": "路过的动态作者"
+  },
+  "cover": "moment/556677/cover.svg",
+  "members": {
+    "20002": {
+      "name": "路过的动态作者",
+      "avatar": "member/20002/avatar.svg"
+    }
+  },
+  "meta": {
+    "publish_time": 1782000000,
+    "tags": [
+      "日常",
+      "记录"
+    ],
+    "view_count": 432,
+    "like_count": 56,
+    "comment_count": 0
+  },
+  "content": {
+    "format": "html",
+    "html": "<p>今天把喜欢的视频和专栏都存进了本地资料库，断网也能慢慢翻看。</p>\n<p>这条动态没有保存评论，也没有配图，正好用来展示<strong>空字段</strong>的处理。</p>",
+    "text": "今天把喜欢的视频和专栏都存进了本地资料库，断网也能慢慢翻看。\n这条动态没有保存评论，也没有配图，正好用来展示空字段的处理。"
+  },
+  "images": []
+}

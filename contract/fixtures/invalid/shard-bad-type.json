@@ -1,0 +1,25 @@
+{
+  "schema": 1,
+  "type": "unknown",
+  "updated_at": 1790003600,
+  "items": [
+    {
+      "type": "bangumi",
+      "id": "10086",
+      "title": "星海放送部 · 第一季",
+      "up": {
+        "uid": 12345,
+        "name": "番剧搬运示例"
+      },
+      "cover": "bangumi/10086/cover.svg",
+      "saved_at": 1790003500,
+      "status": "ok",
+      "detail": "data/bangumi/10086.json",
+      "summary": {
+        "parts": 2,
+        "comments": 0,
+        "danmaku": 6
+      }
+    }
+  ]
+}

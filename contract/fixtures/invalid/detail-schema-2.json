@@ -1,0 +1,70 @@
+{
+  "schema": 2,
+  "type": "video",
+  "id": "4741185",
+  "saved_at": 1790003600,
+  "title": "示例视频：把收藏留在本地",
+  "url": "https://www.acfun.cn/v/ac4741185",
+  "status": "partial",
+  "raw": "video/4741185/data/raw.json",
+  "comments": "data/video/4741185.comments.json",
+  "up": {
+    "uid": 39088,
+    "name": "AcFun 示例UP主"
+  },
+  "cover": "video/4741185/cover.svg",
+  "members": {
+    "39088": {
+      "name": "AcFun 示例UP主",
+      "avatar": "member/39088/avatar.svg"
+    }
+  },
+  "meta": {
+    "description": "这是用于 acsaver-ui 联调的示例视频：P1 可播放并带有弹幕与场景图，P2 模拟下载失败，用来展示 partial 状态。",
+    "tags": [
+      "示例",
+      "资料库",
+      "AcFun"
+    ],
+    "publish_time": 1780000000,
+    "duration_ms": 56000,
+    "view_count": 12345,
+    "like_count": 678,
+    "comment_count": 6
+  },
+  "parts": [
+    {
+      "index": 0,
+      "id": "4741185",
+      "title": "P1 · 把收藏留在本地",
+      "duration_ms": 8000,
+      "status": "ok",
+      "error": null,
+      "video": {
+        "path": "video/4741185/4741185_480p.mp4",
+        "mime": "video/mp4",
+        "size": 269568,
+        "quality": "480P",
+        "width": 480,
+        "height": 270
+      },
+      "danmaku": "data/video/4741185.0.danmaku.json",
+      "scenes": {
+        "sprite": "video/4741185/4741185.scenes.svg",
+        "vtt": "video/4741185/4741185.scenes.vtt",
+        "interval_ms": 10000
+      }
+    },
+    {
+      "index": 1,
+      "id": "4741186",
+      "title": "P2 · 模拟失败分P",
+      "duration_ms": 48000,
+      "status": "failed",
+      "error": "视频下载失败: 示例错误（用于展示部分保存状态）",
+      "video": null,
+      "danmaku": null,
+      "scenes": null
+    }
+  ]
+}

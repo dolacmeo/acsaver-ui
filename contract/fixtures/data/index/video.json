@@ -1,0 +1,25 @@
+{
+  "schema": 1,
+  "type": "video",
+  "updated_at": 1790003600,
+  "items": [
+    {
+      "type": "video",
+      "id": "4741185",
+      "title": "示例视频：把收藏留在本地",
+      "up": {
+        "uid": 39088,
+        "name": "AcFun 示例UP主"
+      },
+      "cover": "video/4741185/cover.svg",
+      "saved_at": 1790003600,
+      "status": "partial",
+      "detail": "data/video/4741185.json",
+      "summary": {
+        "parts": 2,
+        "comments": 6,
+        "danmaku": 16
+      }
+    }
+  ]
+}

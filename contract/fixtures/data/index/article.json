@@ -1,0 +1,26 @@
+{
+  "schema": 1,
+  "type": "article",
+  "updated_at": 1790003600,
+  "items": [
+    {
+      "type": "article",
+      "id": "37416587",
+      "title": "一篇被完整保存的专栏：把喜欢的内容留下来",
+      "up": {
+        "uid": 39088,
+        "name": "AcFun 示例UP主"
+      },
+      "cover": "article/37416587/cover.svg",
+      "saved_at": 1790003400,
+      "status": "ok",
+      "detail": "data/article/37416587.json",
+      "summary": {
+        "parts": 0,
+        "comments": 3,
+        "danmaku": 0,
+        "images": 2
+      }
+    }
+  ]
+}

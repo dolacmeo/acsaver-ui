@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 675" role="img" aria-label="一个安静的资料库">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0f766e"/><stop offset="1" stop-color="#052e2b"/></linearGradient>
+    <radialGradient id="orb" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#2dd4bf" stop-opacity=".85"/><stop offset="1" stop-color="#2dd4bf" stop-opacity="0"/></radialGradient>
+  </defs>
+  <rect width="1200" height="675" fill="url(#bg)"/>
+  <circle cx="980" cy="140" r="260" fill="url(#orb)"/>
+  <circle cx="170" cy="610" r="220" fill="#ffffff" opacity=".07"/>
+  <g transform="translate(86 96)">
+    <rect width="168" height="40" rx="20" fill="#ffffff" opacity=".18"/>
+    <text x="84" y="27" text-anchor="middle" font-family="Segoe UI, Microsoft YaHei, sans-serif" font-size="17" font-weight="700" fill="#ffffff" letter-spacing="1">正文配图 02</text>
+    <text x="0" y="146" font-family="Segoe UI, Microsoft YaHei, sans-serif" font-size="58" font-weight="800" fill="#ffffff">一个安静的资料库</text>
+    <text x="2" y="212" font-family="Segoe UI, Microsoft YaHei, sans-serif" font-size="25" fill="#ffffff" opacity=".82">没有下载按钮，没有任务队列，</text>
+    <text x="2" y="256" font-family="Segoe UI, Microsoft YaHei, sans-serif" font-size="25" fill="#ffffff" opacity=".82">只有已经保存好的内容等你翻阅。</text>
+    <g transform="translate(0 390)">
+      <rect width="230" height="64" rx="32" fill="#ffffff" opacity=".95"/>
+      <text x="115" y="41" text-anchor="middle" font-family="Segoe UI, Microsoft YaHei, sans-serif" font-size="22" font-weight="800" fill="#052e2b">AcSaver 示例图片</text>
+    </g>
+  </g>
+  <g transform="translate(850 360)" opacity=".95">
+    <rect width="240" height="190" rx="30" fill="#ffffff" opacity=".16"/>
+    <circle cx="120" cy="82" r="42" fill="none" stroke="#ffffff" stroke-width="10" opacity=".9"/>
+    <path d="M106 62 L142 82 L106 102 Z" fill="#ffffff"/>
+    <rect x="58" y="148" width="124" height="12" rx="6" fill="#ffffff" opacity=".55"/>
+  </g>
+</svg>

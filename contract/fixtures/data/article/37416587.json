@@ -1,0 +1,42 @@
+{
+  "schema": 1,
+  "type": "article",
+  "id": "37416587",
+  "saved_at": 1790003400,
+  "title": "一篇被完整保存的专栏：把喜欢的内容留下来",
+  "url": "https://www.acfun.cn/a/ac37416587",
+  "status": "ok",
+  "raw": "article/37416587/data/raw.json",
+  "comments": "data/article/37416587.comments.json",
+  "up": {
+    "uid": 39088,
+    "name": "AcFun 示例UP主"
+  },
+  "cover": "article/37416587/cover.svg",
+  "members": {
+    "39088": {
+      "name": "AcFun 示例UP主",
+      "avatar": "member/39088/avatar.svg"
+    }
+  },
+  "meta": {
+    "publish_time": 1781000000,
+    "tags": [
+      "专栏",
+      "本地资料库",
+      "只读浏览"
+    ],
+    "view_count": 9876,
+    "like_count": 321,
+    "comment_count": 3
+  },
+  "content": {
+    "format": "html",
+    "html": "<h2>把喜欢的内容留下来</h2>\n<p>这是一段由 SDK 消毒后输出的 <strong>安全 HTML</strong>。前端只通过 <code>content.html</code> 字段使用 <code>v-html</code> 渲染正文，不会读取或拼接未消毒的原文。</p>\n<blockquote>只读、本地、无需登录：打开页面就能浏览已经保存好的内容。</blockquote>\n<p>正文中的图片会被改写为本地媒体路径：</p>\n<p><img src=\"/media/article/37416587/img_0.svg\" alt=\"把喜欢的内容留下来\"></p>\n<h3>列表与链接</h3>\n<ul><li>视频、番剧与直播回放使用原生播放器</li><li>文章与动态渲染 SDK 消毒后的 HTML</li><li>评论树与弹幕都来自本地 JSON 文件</li></ul>\n<p>安全链接示例：<a href=\"https://www.acfun.cn\" rel=\"noopener noreferrer\">AcFun 主站</a>。</p>",
+    "text": "把喜欢的内容留下来\n这是一段由 SDK 消毒后输出的 安全 HTML。前端只通过 content.html 字段使用 v-html 渲染正文，不会读取或拼接未消毒的原文。\n只读、本地、无需登录：打开页面就能浏览已经保存好的内容。\n正文中的图片会被改写为本地媒体路径：\n列表与链接\n视频、番剧与直播回放使用原生播放器\n文章与动态渲染 SDK 消毒后的 HTML\n评论树与弹幕都来自本地 JSON 文件\n安全链接示例：AcFun 主站。"
+  },
+  "images": [
+    "article/37416587/img_0.svg",
+    "article/37416587/img_1.svg"
+  ]
+}

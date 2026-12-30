@@ -1,0 +1,50 @@
+{
+  "schema": 1,
+  "type": "bangumi",
+  "id": "10086",
+  "part": 0,
+  "items": [
+    {
+      "time_ms": 400,
+      "mode": 1,
+      "color": 16777215,
+      "size": 24,
+      "text": "第 1 话开播！"
+    },
+    {
+      "time_ms": 1100,
+      "mode": 5,
+      "color": 16711935,
+      "size": 24,
+      "text": "星海放送部"
+    },
+    {
+      "time_ms": 1800,
+      "mode": 1,
+      "color": 16776960,
+      "size": 24,
+      "text": "分集播放器示例"
+    },
+    {
+      "time_ms": 2600,
+      "mode": 4,
+      "color": 16777215,
+      "size": 22,
+      "text": "第 2 话只有剧集信息"
+    },
+    {
+      "time_ms": 3600,
+      "mode": 1,
+      "color": 16777215,
+      "size": 24,
+      "text": "弹幕列表会随分集切换"
+    },
+    {
+      "time_ms": 5200,
+      "mode": 6,
+      "color": 16744448,
+      "size": 22,
+      "text": "逆向弹幕 →"
+    }
+  ]
+}

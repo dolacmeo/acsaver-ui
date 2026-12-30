@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" role="img" aria-label="今天也在认真记录生活">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#34d399"/>
+      <stop offset="1" stop-color="#065f46"/>
+    </linearGradient>
+    <linearGradient id="glow" x1="0" y1="1" x2="1" y2="0">
+      <stop offset="0" stop-color="#a7f3d0" stop-opacity=".55"/>
+      <stop offset="1" stop-color="#a7f3d0" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="450" fill="url(#bg)"/>
+  <circle cx="700" cy="60" r="180" fill="url(#glow)"/>
+  <circle cx="80" cy="430" r="160" fill="#ffffff" opacity=".06"/>
+  <path d="M0 360 C 180 300, 330 420, 520 340 S 760 300, 800 330 L800 450 L0 450 Z" fill="#000000" opacity=".12"/>
+  <text x="56" y="196" font-family="Segoe UI, Microsoft YaHei, sans-serif" font-size="46" font-weight="800" fill="#ffffff">今天也在认真记录生活</text>
+  <text x="58" y="242" font-family="Segoe UI, Microsoft YaHei, sans-serif" font-size="20" fill="#ffffff" opacity=".82">短动态与配图示例 · 556677</text>
+  <g transform="translate(56 300)">
+    <rect width="152" height="52" rx="26" fill="#ffffff" opacity=".95"/>
+    <text x="76" y="33" text-anchor="middle" font-family="Segoe UI, Microsoft YaHei, sans-serif" font-size="19" font-weight="800" fill="#065f46">▶ 查看动态</text>
+  </g>
+  <g transform="translate(650 318)" opacity=".92">
+    <rect width="94" height="76" rx="18" fill="#ffffff" opacity=".16"/>
+    <path d="M35 20 L68 38 L35 56 Z" fill="#ffffff"/>
+  </g>
+</svg>

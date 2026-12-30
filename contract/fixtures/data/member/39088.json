@@ -1,0 +1,62 @@
+{
+  "schema": 1,
+  "type": "member",
+  "id": "39088",
+  "saved_at": 1790003100,
+  "title": "AcFun 示例UP主",
+  "url": "https://www.acfun.cn/u/39088",
+  "status": "ok",
+  "raw": "member/39088/data/raw.json",
+  "comments": null,
+  "up": {
+    "uid": 39088,
+    "name": "AcFun 示例UP主"
+  },
+  "cover": "member/39088/avatar.svg",
+  "members": {
+    "39088": {
+      "name": "AcFun 示例UP主",
+      "avatar": "member/39088/avatar.svg"
+    }
+  },
+  "member": {
+    "uid": 39088,
+    "name": "AcFun 示例UP主",
+    "avatar": "member/39088/avatar.svg",
+    "signature": "把喜欢的内容留在本地，慢慢看。",
+    "profile": {
+      "video_count": 12,
+      "article_count": 3,
+      "album_count": 1,
+      "following_count": 28,
+      "followed_count": 1024
+    }
+  },
+  "contributions": {
+    "video": [
+      {
+        "id": "4741185",
+        "title": "示例视频：把收藏留在本地",
+        "cover": "video/4741185/cover.svg",
+        "url": "https://www.acfun.cn/v/ac4741185"
+      }
+    ],
+    "article": [
+      {
+        "id": "37416587",
+        "title": "一篇被完整保存的专栏：把喜欢的内容留下来",
+        "cover": "article/37416587/cover.svg",
+        "url": "https://www.acfun.cn/a/ac37416587"
+      }
+    ],
+    "album": [
+      {
+        "id": "90001",
+        "title": "夏日散步摄影集",
+        "cover": "member/39088/album_0.svg",
+        "url": "https://www.acfun.cn/a/ac90001"
+      }
+    ],
+    "complete": false
+  }
+}

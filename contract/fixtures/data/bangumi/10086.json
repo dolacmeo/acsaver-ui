@@ -1,0 +1,67 @@
+{
+  "schema": 1,
+  "type": "bangumi",
+  "id": "10086",
+  "saved_at": 1790003500,
+  "title": "星海放送部 · 第一季",
+  "url": "https://www.acfun.cn/bangumi/aa10086",
+  "status": "ok",
+  "raw": "bangumi/10086/data/raw.json",
+  "comments": null,
+  "up": {
+    "uid": 12345,
+    "name": "番剧搬运示例"
+  },
+  "cover": "bangumi/10086/cover.svg",
+  "members": {
+    "12345": {
+      "name": "番剧搬运示例",
+      "avatar": "member/12345/avatar.svg"
+    }
+  },
+  "meta": {
+    "description": "示例番剧：第 1 话有视频和弹幕，第 2 话仅保存了剧集信息。",
+    "tags": [
+      "番剧",
+      "示例"
+    ],
+    "publish_time": 1779000000,
+    "duration_ms": 480000,
+    "view_count": 54321,
+    "like_count": 2345,
+    "comment_count": 0,
+    "bangumi_id": "10086",
+    "episode_title": "星海放送部"
+  },
+  "parts": [
+    {
+      "index": 0,
+      "id": "10086_1",
+      "title": "第 1 话 · 初次放送",
+      "duration_ms": 8000,
+      "status": "ok",
+      "error": null,
+      "video": {
+        "path": "bangumi/10086/10086_1_480p.mp4",
+        "mime": "video/mp4",
+        "size": 269568,
+        "quality": "480P",
+        "width": 480,
+        "height": 270
+      },
+      "danmaku": "data/bangumi/10086.0.danmaku.json",
+      "scenes": null
+    },
+    {
+      "index": 1,
+      "id": "10086_2",
+      "title": "第 2 话 · 仅有剧集信息",
+      "duration_ms": 240000,
+      "status": "ok",
+      "error": null,
+      "video": null,
+      "danmaku": null,
+      "scenes": null
+    }
+  ]
+}

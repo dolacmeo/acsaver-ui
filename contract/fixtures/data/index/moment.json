@@ -1,0 +1,26 @@
+{
+  "schema": 1,
+  "type": "moment",
+  "updated_at": 1790003600,
+  "items": [
+    {
+      "type": "moment",
+      "id": "556677",
+      "title": "今天也在认真记录生活",
+      "up": {
+        "uid": 20002,
+        "name": "路过的动态作者"
+      },
+      "cover": "moment/556677/cover.svg",
+      "saved_at": 1790003300,
+      "status": "ok",
+      "detail": "data/moment/556677.json",
+      "summary": {
+        "parts": 0,
+        "comments": 0,
+        "danmaku": 0,
+        "images": 0
+      }
+    }
+  ]
+}
