@@ -1,152 +1,353 @@
 <script setup lang="ts">
-import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue';
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { useRoute } from 'vue-router';
-import { fetchComments } from '../api/client';
-import { mediaUrl } from '../api/paths';
+import { fetchComments, fetchDetail } from '../api/client';
+import { legacyErrorMessage } from '../api/errors';
 import type { ArticleDetail, CommentsFile } from '../api/types';
-import { useDetail } from '../composables/useDetail';
-import OldComments from '../components/OldComments.vue';
-import OldRecommend from '../components/OldRecommend.vue';
+import SiteHeader from '../components/SiteHeader.vue';
+import SiteFooter from '../components/SiteFooter.vue';
+import SiteToolbar from '../components/SiteToolbar.vue';
 import OldErrorState from '../components/OldErrorState.vue';
-import { pageBread, pageReferer } from '../state/page';
-import { useDocumentTitle } from '../composables/useDocumentTitle';
-import { formatCount, formatDate, formatDateTime, typeLabel } from '../utils/format';
+import SafeHtml from '../components/SafeHtml.vue';
+import LegacyComments from '../components/LegacyComments.vue';
+import LegacyArticleShare from '../components/LegacyArticleShare.vue';
+import LegacyRecommend from '../components/LegacyRecommend.vue';
+import { buildArticleView, loadUpContext, resolveDetailAvatar } from '../legacy/data';
+import { setRefererMeta } from '../legacy/pageStyle';
+import { fillQrCodes } from '../legacy/qr';
+import { unix2datestr, type AnyObj } from '../legacy/util';
 
 const route = useRoute();
 const id = computed(() => String(route.params.id ?? ''));
-const { detail, error, loading } = useDetail('article', id);
-const article = computed(() => detail.value as ArticleDetail | null);
-useDocumentTitle(() => article.value?.title ?? '');
-const comments = ref<CommentsFile | null>(null);
-const contentRef = ref<HTMLElement | null>(null);
+const view = ref<AnyObj | null>(null);
+const errorMessage = ref('');
+const commentsData = ref<CommentsFile | null>(null);
+const commentPage = ref(1);
+const commentPages = ref(1);
+const mainRef = ref<HTMLElement | null>(null);
+let loadSeq = 0;
 let viewer: any = null;
-let seq = 0;
 
-watch(detail, (value) => {
-  if (!value) return;
-  pageReferer.value = value.url;
-  const meta = (((value as any).meta) ?? {}) as Record<string, any>;
-  const ch = meta.channel;
-  pageBread.value = ch && typeof ch === 'object'
-    ? { parentName: ch.parentName, name: ch.name, parentId: ch.parentId, id: ch.id }
-    : { parentName: '文章' };
-}, { immediate: true });
-watch(article, async (value) => {
-  if (!value) return;
-  const my = ++seq;
-  if (value.comments) {
-    fetchComments(value.comments, 'article', value.id).then((file) => { if (my === seq) comments.value = file; }).catch(() => undefined);
-  }
-  await nextTick();
-  const ViewerCtor = (window as unknown as { Viewer?: any }).Viewer;
-  if (ViewerCtor && contentRef.value && !viewer) {
-    try { viewer = new ViewerCtor(contentRef.value); } catch { /* ignore */ }
-  }
-}, { immediate: true });
-onBeforeUnmount(() => { if (viewer?.destroy) viewer.destroy(); });
-
-const up = computed(() => article.value?.up ?? null);
-const avatar = computed(() => {
-  const d = article.value;
-  if (!d?.up || d.up.uid == null) return '/acassets/img/defaultAvatar.jpg';
-  return mediaUrl(d.members?.[String(d.up.uid)]?.avatar) ?? '/acassets/img/defaultAvatar.jpg';
+const breadcrumb = computed(() => {
+  const channel = view.value?.raw?.channel as AnyObj | null | undefined;
+  if (!channel) return null;
+  return {
+    parentName: channel.parentName,
+    parentId: channel.parentId,
+    name: channel.name,
+    id: channel.id,
+  };
 });
-const meta = computed(() => (article.value?.meta ?? {}) as Record<string, any>);
-const tags = computed(() => article.value?.meta.tags ?? []);
-const publishText = computed(() => formatDateTime(Number(meta.value.publish_time ?? 0)));
-const commentTotal = computed(() => comments.value?.total ?? Number(meta.value.comment_count ?? 0));
+const prevEnabled = computed(() => Boolean(commentsData.value) && commentPage.value > 1);
+const nextEnabled = computed(() => Boolean(commentsData.value) && commentPage.value < commentPages.value);
+const sourceHref = computed(() => (view.value ? `https://www.acfun.cn/a/ac${view.value.id}` : 'https://www.acfun.cn'));
+const upHref = computed(() => (view.value?.raw?.user?.href ? `https://www.acfun.cn/u/${view.value.raw.user.href}` : 'https://www.acfun.cn'));
+const messageHref = computed(() => `https://message.acfun.cn/im?targetid=${view.value?.raw?.user?.href ?? ''}`);
+const articlePublishDate = computed(() => {
+  const n = Number(view.value?.raw?.createTimeMillis ?? 0);
+  if (!Number.isFinite(n) || n <= 0) return unix2datestr(view.value?.raw?.createTimeMillis, 'date');
+  const d = new Date(n);
+  return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
+});
+
+function hasUpVerify(code: number): boolean {
+  return Array.isArray(view.value?.up?.verifiedTypes) && view.value.up.verifiedTypes.map(Number).includes(code);
+}
+function destroyViewer(): void {
+  if (viewer) {
+    try {
+      viewer.destroy();
+    } catch {
+      /* ignore */
+    }
+    viewer = null;
+  }
+}
+
+function initViewer(): void {
+  destroyViewer();
+  const Ctor = (globalThis as any).Viewer;
+  const el = mainRef.value?.querySelector('.article-content');
+  if (typeof Ctor === 'function' && el) {
+    try {
+      viewer = new Ctor(el);
+    } catch {
+      viewer = null;
+    }
+  }
+}
+
+async function load(): Promise<void> {
+  const my = ++loadSeq;
+  errorMessage.value = '';
+  view.value = null;
+  commentsData.value = null;
+  commentPage.value = 1;
+  commentPages.value = 1;
+  destroyViewer();
+  try {
+    const d = (await fetchDetail('article', id.value)) as ArticleDetail;
+    const ctx = await loadUpContext(d);
+    const uid = String(ctx.user.href || d.up?.uid || '');
+    const avatarUrl = await resolveDetailAvatar(d, uid, d.members?.[uid]?.avatar);
+    const built = buildArticleView(d, ctx, avatarUrl);
+    if (my !== loadSeq) return;
+    view.value = built;
+    document.title = `${built.raw.title} - AcSaver`;
+    setRefererMeta(built.url);
+    await nextTick();
+    fillQrCodes(mainRef.value, built.url);
+    initViewer();
+    if (d.comments) {
+      fetchComments(d.comments, 'article', d.id)
+        .then((file) => {
+          if (my === loadSeq) commentsData.value = file;
+        })
+        .catch(() => {
+          /* keep empty comment shell */
+        });
+    }
+  } catch (cause) {
+    if (my !== loadSeq) return;
+    errorMessage.value = legacyErrorMessage(cause);
+  }
+}
+
+watch(
+  () => route.params.id,
+  () => {
+    void load();
+  },
+);
+onMounted(() => {
+  void load();
+});
+onBeforeUnmount(() => {
+  destroyViewer();
+});
 </script>
 
 <template>
-  <OldErrorState v-if="error" :message="error.message" />
-  <div v-else-if="loading" class="loading"><img src="/acassets/img/loading.gif" alt="" />Loading...</div>
-  <div v-else-if="article" id="main" class="main">
-    <section class="clearfix area contentBottom wp">
-      <div class="clearfix wp area head"></div>
-      <div class="content wp clearfix area">
-        <div class="fl" style="width: 800px">
-          <section class="art-title">
-            <div class="art-title-head">
-              <div class="caption"><a id="srcUrl" :href="article.url" target="_blank" rel="noopener">{{ article.title }}</a></div>
-              <div class="art-title-census">
-                <div class="article-parent">
-                  <a :href="meta.channel?.parentId != null ? `https://www.acfun.cn/v/list${meta.channel.parentId}/index.htm` : 'https://www.acfun.cn'" target="_blank" rel="noopener" class="art-channel">{{ meta.channel?.parentName || typeLabel(article.type) }}</a>
-                  <span>&nbsp;&gt;&nbsp;</span>
-                  <a :href="meta.channel?.id != null ? `https://www.acfun.cn/v/list${meta.channel.id}/index.htm` : 'https://www.acfun.cn'" target="_blank" rel="noopener" class="sort-channel">{{ meta.channel?.name || typeLabel(article.type) }}</a>
-                  <template v-if="meta.realm?.realmName">
+  <OldErrorState v-if="errorMessage" :message="errorMessage" />
+  <template v-else-if="view">
+    <SiteHeader variant="detail" :referer="view.url" :breadcrumb="breadcrumb" logo-href="/index.html" />
+    <div id="main" class="main" ref="mainRef">
+      <section class="clearfix area contentBottom wp">
+        <div class="clearfix wp area head"></div>
+        <div class="content wp clearfix area">
+          <div class="fl" style="width: 800px">
+            <section class="art-title">
+              <div class="art-title-head">
+                <div class="caption">
+                  {{ view.raw.title }}
+                </div>
+                <div class="art-title-census">
+                  <div class="article-parent">
+                    <a
+                      :href="`https://www.acfun.cn/v/list${view.raw.channel.parentId}/index.htm`"
+                      target="_blank"
+                      rel="noopener"
+                      class="art-channel"
+                      >{{ view.raw.channel.parentName }}</a
+                    >
                     <span>&nbsp;&gt;&nbsp;</span>
-                    <a :href="`https://www.acfun.cn/v/as${meta.realm.realmId ?? ''}`" target="_blank" rel="noopener" class="sort-channel">{{ meta.realm.realmName }}</a>
-                  </template>
-                </div>
-                <div class="census-left">
-                  <div class="viewcount"><span>阅读量: </span><span class="quanity">{{ formatCount(Number(meta.view_count ?? 0)) }}</span></div>
-                  <div class="comcount"><span>评论: </span><span class="quanity">{{ formatCount(commentTotal) }}</span></div>
-                  <div class="cache"><span>缓存: </span><span class="quanity">{{ formatDate(article.saved_at) }}</span></div>
-                </div>
-                <div class="census-right">
-                  <div class="likecount"><i class="icon"></i><span>{{ formatCount(Number(meta.like_count ?? 0)) }}</span></div>
-                  <div class="collectcount"><i class="icon"></i><span>{{ formatCount(Number(meta.stow_count ?? 0)) }}</span></div>
-                  <div class="bananacount"><i class="icon"></i><span>{{ formatCount(Number(meta.banana_count ?? 0)) }}</span></div>
-                  <div class="sharecount"><i class="icon"></i><span>{{ formatCount(Number(meta.share_count ?? 0)) }}</span></div>
+                    <a
+                      :href="`https://www.acfun.cn/v/list${view.raw.channel.id}/index.htm`"
+                      target="_blank"
+                      rel="noopener"
+                      class="sort-channel"
+                      >{{ view.raw.channel.name }}</a
+                    >
+                    <span>&nbsp;&gt;&nbsp;</span>
+                    <a
+                      :href="`https://www.acfun.cn/v/as${view.raw.realm.realmId}`"
+                      target="_blank"
+                      rel="noopener"
+                      class="sort-channel"
+                      >{{ view.raw.realm.realmName }}</a
+                    >
+                  </div>
+                  <div class="census-left">
+                    <div class="viewcount">
+                      <span>阅读量: </span><span class="quanity">{{ view.raw.formatViewCount }}</span>
+                    </div>
+                    <div class="comcount">
+                      <span>评论: </span><span class="quanity">{{ view.raw.formatCommentCount }}</span>
+                    </div>
+                  </div>
+                  <div class="census-right">
+                    <div class="likecount">
+                      <i class="icon"></i>
+                      <span :title="String(view.raw.likeCount)">{{ view.raw.likeCountShow }}</span>
+                    </div>
+                    <div class="collectcount">
+                      <i class="icon"></i>
+                      <span :title="String(view.raw.stowCount)">{{ view.raw.formatStowCount }}</span>
+                    </div>
+                    <div data-status="0" class="bananacount J_banana">
+                      <i class="icon"></i>
+                      <span class="Jba_num" :title="String(view.raw.bananaCount)">{{ view.raw.formatBananaCount }}</span>
+                    </div>
+                    <div class="sharecount">
+                      <i class="icon"></i>
+                      <span class="Jba_num" :title="String(view.raw.shareCount)">分享</span>
+                      <LegacyArticleShare :url="sourceHref" :top="true" />
+                    </div>
+                  </div>
                 </div>
               </div>
-            </div>
-          </section>
-          <section class="art-subject"><div id="filter" class="clearfix"></div></section>
-          <section id="article-content">
-            <div id="article-up" class="article-up">
-              <a :href="up?.uid != null ? `https://www.acfun.cn/u/${up.uid}` : 'https://www.acfun.cn'" target="_blank" rel="noopener">
-                <img class="up-cover live-avatar" :src="avatar" :alt="up?.name || ''" @error="($event.target as HTMLImageElement).src = '/acassets/img/defaultAvatar.jpg'" />
-              </a>
-              <div class="up-abstract">
-                <div class="up-name">
-                  <a class="upname" :href="up?.uid != null ? `https://www.acfun.cn/u/${up.uid}` : 'https://www.acfun.cn'" target="_blank" rel="noopener">{{ up?.name || 'AcFun UP主' }}</a>
-                  <div class="up-type">UP主</div>
+            </section>
+            <section class="art-subject"><div id="filter" class="clearfix"></div></section>
+            <section id="article-content">
+              <div id="article-up" class="article-up">
+                <a :href="upHref" target="_blank" rel="noopener">
+                  <div class="up-cover live-avatar" :style="{ backgroundImage: `url('${view.avatarUrl}')` }"></div>
+                </a>
+                <div class="up-abstract">
+                  <div class="up-name">
+                    <a
+                      :href="upHref"
+                      :style="view.raw.user.nameColor === 1 ? view.raw.user.nameStyle : undefined"
+                      target="_blank"
+                      rel="noopener"
+                      class="upname"
+                      :title="view.up.registerTime ? '注册于 ' + unix2datestr(view.up.registerTime) : undefined"
+                      >{{ view.up.name }}</a
+                    >
+                    <div class="up-type">UP主</div>
+                  </div>
+                  <div class="up-time">{{ articlePublishDate }}</div>
                 </div>
-                <div class="up-time">{{ publishText }}</div>
+                <div class="action-up">
+                  <a class="message-back" :href="messageHref" target="_blank" rel="noopener">回复</a>
+                  <a class="reportAction" :href="sourceHref" target="_blank" rel="noopener">举报</a>
+                </div>
+                <div id="article-answer"></div>
+                <div id="article-tags" class="clearfix"></div>
+                <div class="article-content">
+                  <SafeHtml dom-id="content-part1" :html="view.contentHtml" :emoticons="true" />
+                </div>
+                <div id="article-operation" class="clearfix">
+                  <div class="likecount">
+                    <i class="icon"></i>
+                    <span :title="String(view.raw.likeCount)">{{ view.raw.likeCountShow }}</span>
+                  </div>
+                  <div class="collectcount">
+                    <i class="icon"></i>
+                    <span :title="String(view.raw.stowCount)">{{ view.raw.formatStowCount }}</span>
+                  </div>
+                  <div data-status="0" class="bananacount J_banana">
+                    <i class="icon"></i>
+                    <span class="Jba_num" :title="String(view.raw.bananaCount)">{{ view.raw.formatBananaCount }}</span>
+                  </div>
+                  <div class="sharecount">
+                    <i class="icon"></i>
+                    <span class="Jba_num" :title="String(view.raw.shareCount)">分享</span>
+                    <LegacyArticleShare :url="sourceHref" :top="false" />
+                  </div>
+                </div>
+                <div id="bd_tag" class="tag clearfix">
+                  <span v-for="(tag, index) in view.raw.tagList" :key="index" class="tag-single fl">
+                    <a
+                      :href="'https://www.acfun.cn/search?keyword=' + (tag.name || '')"
+                      :data-tid="tag.id ?? ''"
+                      target="_blank"
+                      rel="noopener"
+                      class="fl"
+                      >{{ tag.name }}</a
+                    >
+                  </span>
+                </div>
               </div>
+            </section>
+            <div class="pagelet_newcomment" style="visibility: visible">
+              <LegacyComments
+                v-model="commentPage"
+                :comments="commentsData"
+                :referer="view.url"
+                :fallback-total="Number(view.raw.commentCount ?? 0)"
+                @update:total-pages="commentPages = $event"
+              />
             </div>
-            <div ref="contentRef" class="article-content" v-html="article.content.html"></div>
-            <div id="article-operation" class="clearfix">
-              <div class="likecount"><i class="icon"></i><span>{{ formatCount(Number(meta.like_count ?? 0)) }}</span></div>
-              <div class="collectcount"><i class="icon"></i><span>{{ formatCount(Number(meta.stow_count ?? 0)) }}</span></div>
-              <div class="bananacount"><i class="icon"></i><span>{{ formatCount(Number(meta.banana_count ?? 0)) }}</span></div>
-              <div class="sharecount"><i class="icon"></i><span>{{ formatCount(Number(meta.share_count ?? 0)) }}</span></div>
-            </div>
-            <div id="bd_tag" class="tag clearfix">
-              <span v-for="tag in tags" :key="tag" class="tag-single fl">
-                <a :href="`https://www.acfun.cn/search?keyword=${encodeURIComponent(tag)}`" target="_blank" rel="noopener" class="fl">{{ tag }}</a>
-              </span>
-            </div>
-          </section>
-          <div class="pagelet_newcomment">
-            <OldComments :comments="comments" :referer="article.url" />
+          </div>
+          <div class="fr" style="width: 280px">
+            <section id="up-info">
+              <div class="up-detail">
+                <a target="_blank" rel="noopener" :href="upHref">
+                  <div class="upcover live-avatar" :style="{ backgroundImage: `url('${view.avatarUrl}')` }"></div>
+                </a>
+                <div class="upname">
+                  <a
+                    class="name float"
+                    :href="upHref"
+                    target="_blank"
+                    rel="noopener"
+                    :style="view.up.nameColor === 1 ? view.up.nameStyle : undefined"
+                    >{{ view.raw.user.name }}</a
+                  >
+                  <span v-if="hasUpVerify(1)" class="verified-icon monkey-verified-icon" title="AcFun管理员认证(签约)"></span>
+                  <span
+                    v-if="hasUpVerify(2)"
+                    class="verified-icon official-verified-icon"
+                    :title="'AcFun官方认证\n' + (view.up.verifiedText || '')"
+                  ></span>
+                  <span v-if="hasUpVerify(5)" class="up-college-verified verified-icon">
+                    <span class="verified-icon up-college-verified-icon"></span>
+                    <span class="up-college-verified-content">
+                      <span class="up-college-verified-content-text"
+                        >尊贵的阿普学院标志
+                        <a rel="noopener" class="link" href="//member.acfun.cn/academy" target="_blank">如何获得标志？</a>
+                      </span>
+                    </span>
+                  </span>
+                  <span
+                    class="verified-icon avi-verified-icon"
+                    title="AVI虚拟偶像标识"
+                    style="display: none"
+                  ></span>
+                  <span
+                    class="verified-icon advanced-danmaku-verified-icon"
+                    title="高弹达人标识"
+                    style="display: none"
+                  ></span>
+                  <div class="desc">{{ view.up.signature }}</div>
+                </div>
+              </div>
+              <ul class="up-census">
+                <li class="vote">
+                  <div class="count" :title="String(view.raw.user.contributeCountValue)">
+                    {{ view.raw.user.contributeCount }}
+                  </div>
+                  <div class="type">投稿</div>
+                </li>
+                <li data-status="0" class="focus">
+                  <div class="count" :title="String(view.raw.user.followingCountValue)">
+                    {{ view.raw.user.followingCount }}
+                  </div>
+                  <div class="type">关注</div>
+                </li>
+                <li class="follow">
+                  <div class="count" :title="String(view.raw.user.fanCountValue)">{{ view.raw.user.fanCount }}</div>
+                  <div class="type">粉丝</div>
+                </li>
+              </ul>
+              <div class="up-operate">
+                <div :data-uid="view.raw.user.href" class="focus">关注</div>
+                <a :href="messageHref" target="_blank" rel="noopener" class="mail">私信</a>
+              </div>
+            </section>
+            <LegacyRecommend variant="article" :current-id="String(view.id)" />
           </div>
         </div>
-        <div class="fr" style="width: 280px">
-          <section id="up-info">
-            <div class="up-detail">
-              <a :href="up?.uid != null ? `https://www.acfun.cn/u/${up.uid}` : 'https://www.acfun.cn'" target="_blank" rel="noopener">
-                <img class="upcover live-avatar" :src="avatar" :alt="up?.name || ''" @error="($event.target as HTMLImageElement).src = '/acassets/img/defaultAvatar.jpg'" />
-              </a>
-              <div class="upname">
-                <a class="name float" :href="up?.uid != null ? `https://www.acfun.cn/u/${up.uid}` : 'https://www.acfun.cn'" target="_blank" rel="noopener">{{ up?.name || 'AcFun UP主' }}</a>
-                <div class="desc">{{ up?.signature || '' }}</div>
-              </div>
-            </div>
-            <ul class="up-census">
-              <li class="vote"><div class="count">{{ up?.contribute_count != null ? formatCount(up.contribute_count) : '-' }}</div><div class="type">投稿</div></li>
-              <li class="focus"><div class="count">{{ up?.following_count != null ? formatCount(up.following_count) : '-' }}</div><div class="type">关注</div></li>
-              <li class="follow"><div class="count">{{ up?.fan_count != null ? formatCount(up.fan_count) : '-' }}</div><div class="type">粉丝</div></li>
-            </ul>
-            <div class="up-operate">
-              <div class="focus">关注</div>
-              <a class="mail" :href="up?.uid != null ? `https://message.acfun.cn/im?targetid=${up.uid}` : 'https://message.acfun.cn'" target="_blank" rel="noopener">私信</a>
-            </div>
-          </section>
-          <OldRecommend variant="article" :current-id="String(article.id)" />
-        </div>
-      </div>
-    </section>
-  </div>
+      </section>
+    </div>
+    <SiteFooter />
+    <SiteToolbar
+      variant="detail"
+      :prev-enabled="prevEnabled"
+      :next-enabled="nextEnabled"
+      @prev="commentPage > 1 && commentPage--"
+      @next="commentPage < commentPages && commentPage++"
+    />
+  </template>
 </template>

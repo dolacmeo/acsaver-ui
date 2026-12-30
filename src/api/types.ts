@@ -220,6 +220,10 @@ export interface CommentUser {
   name: string;
   avatar: string | null;
   avatar_url?: string | null;
+  /** 头像框 id（来自评论接口 avatarFrame） */
+  avatar_frame?: number | string | null;
+  /** 头像框图片远程 URL（仅在“关联在线资源”开启且本地无该框资源时用于在线加载） */
+  avatar_frame_url?: string | null;
 }
 
 export interface CommentEntry {

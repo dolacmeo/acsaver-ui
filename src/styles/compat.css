@@ -1,0 +1,57 @@
+/* 仅放原版 CSS 未覆盖到的播放器缺片占位，不引入新的全局 reset。 */
+.legacy-player-missing {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  box-sizing: border-box;
+  background: #000;
+  color: #ddd;
+  font-size: 14px;
+  line-height: 1.8;
+  text-align: center;
+}
+/* 线上同款规则：简介折叠时标签整体隐藏，避免被 44px 容器切半。 */
+#main .introduction .content-description.gheight .tag { display: none; }
+/* 展开简介时保留原文换行。 */
+#main .introduction .content-description .description-container { white-space: pre-wrap; }
+/* 番剧列表封面：SVG/横图也铺满 148x197 竖版封面框（裁切居中），与线上封面观感一致。 */
+.ac-mod-list .ac-mod-li .ac-mod-cover { object-fit: cover; }
+/* 离线保留原字体栈，追加符号/Emoji 回退，避免标题里的 ❀ 等字符在 Windows 显示为方框。 */
+html body, html input, html button, html select, html textarea {
+  font-family: "AcFun Symbol", "Helvetica Neue", Helvetica, Arial, "PingFang SC", "Microsoft YaHei", "STHeiti", "Segoe UI Symbol", "Apple Color Emoji", "Segoe UI Emoji", sans-serif;
+}
+/* 顶部导航右侧“关联在线资源”按钮：开启后临时在线加载本地缺失的用户头像（不写入本地库）。 */
+#header .nav-user .online-resource-btn {
+  display: inline-flex;
+  align-items: center;
+  height: 28px;
+  margin: 0 8px 0 6px;
+  padding: 0 10px;
+  border: 1px solid #d9d9d9;
+  border-radius: 4px;
+  background: #fff;
+  color: #666;
+  font-size: 12px;
+  line-height: 26px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+#header .nav-user .online-resource-btn .ac-icon { margin-right: 3px; }
+#header .nav-user .online-resource-btn .iconfont { font-size: 14px; }
+#header .nav-user .online-resource-btn:hover { border-color: #fd4c5d; color: #fd4c5d; }
+#header .nav-user .online-resource-btn.active { border-color: #fd4c5d; background: #fd4c5d; color: #fff; }
+/* 评论头像框：默认模式复用原版 comment.css 的 .avatar-bg-2018062102 定位；盖楼模式 .fc-avatar 内 50px 头像需要单独定位。 */
+.ac-comment-list .area-comment-left img.avatar-bg-2018062102 { pointer-events: none; }
+.ac-comment-list a.fc-avatar img.avatar-bg-2018062102.fc-avatar-frame {
+  position: absolute;
+  top: 2px;
+  left: 50%;
+  transform: translateX(-50%);
+  background-color: transparent;
+  border: none;
+  pointer-events: none;
+}

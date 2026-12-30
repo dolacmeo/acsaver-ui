@@ -48,6 +48,13 @@ export function isAppError(value: unknown): value is AppError {
   return value instanceof AppError;
 }
 
+/** 详情/列表取数失败统一进入旧版错误页：404 用旧版默认文案，其余（schema 不匹配等）保留明确原因。 */
+export function legacyErrorMessage(value: unknown): string {
+  const error = toAppError(value);
+  if (error.kind === 'not_found') return '咦？世界线变动了，你好像来到了奇怪的地方。看看缺啥东西了~';
+  return error.message;
+}
+
 export function toAppError(value: unknown): AppError {
   if (value instanceof AppError) return value;
   if (value instanceof Error) {

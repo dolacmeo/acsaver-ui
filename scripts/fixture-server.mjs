@@ -16,7 +16,7 @@ const DIST = join(ROOT, 'dist');
 const FIXTURES = join(ROOT, 'contract', 'fixtures');
 const PORT = Number(process.argv[2] || process.env.PORT || 4173);
 const HOST = '127.0.0.1';
-const CSP = "default-src 'self'; img-src 'self'; media-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'";
+const CSP = "default-src 'self'; img-src 'self' data: https://imgs.aixifan.com https://tx-free-imgs.acfun.cn https://tx-free-imgs2.acfun.cn https://ali-imgs.acfun.cn https://thirdqq.qlogo.cn; media-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'";
 
 const MIME = {
   '.html': 'text/html; charset=utf-8',
@@ -29,7 +29,15 @@ const MIME = {
   '.jpeg': 'image/jpeg',
   '.webp': 'image/webp',
   '.mp4': 'video/mp4',
+  '.webm': 'video/webm',
   '.vtt': 'text/vtt; charset=utf-8',
+  '.gif': 'image/gif',
+  '.ico': 'image/x-icon',
+  '.woff': 'font/woff',
+  '.woff2': 'font/woff2',
+  '.ttf': 'font/ttf',
+  '.otf': 'font/otf',
+  '.eot': 'application/vnd.ms-fontobject',
 };
 
 function mimeOf(file) {
@@ -144,11 +152,14 @@ const server = createServer((req, res) => {
   }
   const webFile = safeResolve(DIST, pathname.slice(1));
   if (webFile && existsSync(webFile) && statSync(webFile).isFile()) {
-    const cache = pathname.startsWith('/assets/') ? 'public, max-age=31536000, immutable' : 'no-cache';
+    // 仅 Vite 带内容哈希的根级产物可 immutable；手写 css/js 与原版静态资源必须重校验（否则更新后仍命中旧缓存）。
+    const hashed = /^\/assets\/[^/]+-[A-Za-z0-9_-]{8,}\.(?:js|css)$/.test(pathname);
+    const cache = hashed ? 'public, max-age=31536000, immutable' : 'no-cache';
     sendFile(req, res, webFile, { cache, csp: webFile.endsWith('.html') });
     return;
   }
-  if (pathname.startsWith('/assets/') || extname(pathname) !== '') {
+  const ext = extname(pathname).toLowerCase();
+  if (pathname.startsWith('/assets/') || (ext !== '' && ext !== '.html')) {
     sendJson(res, 404, { error: 'Not Found' });
     return;
   }

@@ -2,7 +2,7 @@
   "name": "acsaver-ui",
   "version": "1.0.0",
   "private": true,
-  "description": "AcFun Saver 资料库的本地只读浏览前端（Vite + Vue 3 + TypeScript）",
+  "description": "AcFun Saver 资料库前端：1:1 复刻原版 acsaver 页面与交互（Vite + Vue 3 + TypeScript）",
   "type": "module",
   "engines": {
     "node": ">=20.19.0"
@@ -17,7 +17,8 @@
     "manifest:zip": "node scripts/make-manifest.mjs --zip",
     "test:contract": "node scripts/test-contract.mjs",
     "test:sdk-contract": "node scripts/test-sdk-contract.mjs",
-    "test": "npm run test:contract && npm run test:sdk-contract"
+    "test": "npm run test:contract && npm run test:sdk-contract && npm run test:legacy",
+    "test:legacy": "node scripts/run-legacy-tests.mjs"
   },
   "dependencies": {
     "vue": "^3.5.48",

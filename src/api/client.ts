@@ -297,13 +297,15 @@ function parseMemberInfo(value: unknown, url: string): MemberInfo {
   const uid = obj.uid;
   if (typeof uid !== 'number' && typeof uid !== 'string') throw invalid(url, 'member.uid 应为数字或字符串');
   const profile = assertObject(obj.profile, url, 'member.profile');
-  const videoCount = requireNumber(profile, 'video_count', url, 'member.profile.video_count');
-  const articleCount = requireNumber(profile, 'article_count', url, 'member.profile.article_count');
-  const resultProfile: MemberInfo['profile'] = { video_count: videoCount, article_count: articleCount };
-  for (const key of ['album_count', 'following_count', 'followed_count']) {
-    if (profile[key] !== undefined && profile[key] !== null) {
-      resultProfile[key] = requireNumber(profile, key, url, `member.profile.${key}`);
+  // schema 1 只要求 profile 的值为整数对象，不强制具体键（旧库迁移可能写空对象）。
+  // 缺失的展示计数统一回退 0，避免合法的迁移数据导致整页判为 invalid_data。
+  const resultProfile: MemberInfo['profile'] = { video_count: 0, article_count: 0 };
+  for (const [key, value] of Object.entries(profile)) {
+    if (value === undefined || value === null) continue;
+    if (typeof value !== 'number' || !Number.isFinite(value)) {
+      throw invalid(url, `member.profile.${key} 应为数字`);
     }
+    resultProfile[key] = value;
   }
   return {
     uid,
@@ -414,6 +416,8 @@ function parseCommentUser(value: unknown, url: string, label: string): CommentUs
     avatar: nullableString(obj, 'avatar', url, `${label}.avatar`),
   };
   if (typeof obj.avatar_url === 'string') user.avatar_url = obj.avatar_url;
+  if (typeof obj.avatar_frame === 'number' || typeof obj.avatar_frame === 'string') user.avatar_frame = obj.avatar_frame;
+  if (typeof obj.avatar_frame_url === 'string') user.avatar_frame_url = obj.avatar_frame_url;
   return user;
 }
 
@@ -483,7 +487,7 @@ function parseDanmaku(value: unknown, url: string, type: SaverType, id: string, 
   if (requireString(obj, 'id', url, 'id') !== id) throw invalid(url, '弹幕文件 id 不匹配');
   const filePart = obj.part;
   if (typeof filePart !== 'number' && typeof filePart !== 'string') throw invalid(url, 'part 应为数字或字符串');
-  if (part !== undefined && filePart !== part) {
+  if (part !== undefined && String(filePart) !== String(part)) {
     throw invalid(url, `弹幕文件 part 不匹配（期望 ${String(part)}，实际 ${String(filePart)}）`);
   }
   return {

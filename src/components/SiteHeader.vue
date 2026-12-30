@@ -1,171 +1,239 @@
 <script setup lang="ts">
-import { computed } from 'vue';
-import { RouterLink, useRoute } from 'vue-router';
+import { computed, ref } from 'vue';
+import { NAV_DATA } from '../data/navData';
+import { onlineResourcesEnabled, toggleOnlineResources } from '../legacy/onlineResources';
 
-const route = useRoute();
-const homeActive = computed(() => route.name === 'home');
+interface Breadcrumb {
+  parentName?: string;
+  name?: string;
+  parentId?: string | number;
+  id?: string | number;
+  parentHref?: string;
+}
+
+const props = withDefaults(
+  defineProps<{
+    variant?: 'main' | 'detail';
+    referer?: string;
+    breadcrumb?: Breadcrumb | null;
+    bangumiBreadcrumb?: boolean;
+    logoHref?: string;
+  }>(),
+  {
+    variant: 'detail',
+    referer: 'https://www.acfun.cn',
+    breadcrumb: null,
+    bangumiBreadcrumb: false,
+    logoHref: '/index.html',
+  },
+);
+
+const keyword = ref('');
+const navItems = NAV_DATA as unknown as Array<{
+  navName: string;
+  link: string;
+  children: Array<{ navName: string; link: string }>;
+}>;
+
+function absoluteAcfun(link: string): string {
+  return /^https?:\/\//i.test(link) ? link : `https://www.acfun.cn${link}`;
+}
+
+function channelHref(id: string | number | undefined): string {
+  return id !== undefined && id !== null && String(id) !== ''
+    ? `https://www.acfun.cn/v/list${id}/index.htm`
+    : 'https://www.acfun.cn';
+}
+
+function search(): void {
+  const q = keyword.value;
+  window.open(`https://www.acfun.cn/search?keyword=${encodeURIComponent(q)}`, '_blank');
+}
+
+const isMain = computed(() => props.variant === 'main');
+const resolvedReferer = computed(() => props.referer || 'https://www.acfun.cn');
 </script>
 
 <template>
-  <header class="site-header">
-    <div class="container header-inner">
-      <RouterLink to="/" class="brand" aria-label="AcSaver 资料库首页">
-        <span class="brand-mark" aria-hidden="true">
-          <svg viewBox="0 0 32 32" width="22" height="22" fill="none">
-            <rect x="4" y="6" width="24" height="20" rx="4" stroke="currentColor" stroke-width="2.2" />
-            <path d="M13 11.5 20.5 16 13 20.5v-9Z" fill="currentColor" />
-          </svg>
+  <header id="header" :style="isMain ? { width: '100%', margin: '0' } : undefined">
+    <!-- 主页面：原版 part/main_header.html -->
+    <div v-if="isMain" class="nav" style="width: 1190px">
+      <div class="nav-links">
+        <a href="https://www.acfun.cn/" class="logo">
+          <img src="/assets/img/acfunlogo.svg" alt="" width="94" height="30" />
+        </a>
+      </div>
+      <div class="nav-title" style="display: none"><a href=""></a></div>
+      <div class="nav-bread"></div>
+      <div class="nav-guide" style="display: none">
+        <span class="nav-guide-main">导航<span class="ac-icon"><i class="iconfont">&#xe15c;</i></span></span>
+        <ul class="nav-guide-2">
+          <li v-for="item in navItems" :key="item.navName" class="nav-guide-2-item">
+            <a :href="absoluteAcfun(item.link)" target="_blank">{{ item.navName }}</a>
+            <ul class="nav-guide-3">
+              <li v-for="sub in item.children" :key="`${item.navName}-${sub.navName}`" class="nav-guide-3-item">
+                <a :href="absoluteAcfun(sub.link)" target="_blank">{{ sub.navName }}</a>
+              </li>
+            </ul>
+          </li>
+          <div class="nav-guide-3-place"></div>
+        </ul>
+      </div>
+      <div class="nav-entrance-wrap">
+        <a href="/index.html" class="nav-mall">
+          <span class="ac-icon"><i class="iconfont">&#xe3c5;</i></span>
+          <span class="entrance-title">视频文章</span>
+        </a>
+        <a href="/anime.html" class="nav-mall">
+          <span class="ac-icon"><i class="iconfont">&#xe3cb;</i></span>
+          <span class="entrance-title">番剧</span>
+        </a>
+        <a href="/feed.html" class="face-catcher">
+          <span class="ac-icon"><i class="iconfont">&#xe3c4;</i></span>
+          <span class="entrance-title">动态</span>
+        </a>
+      </div>
+      <div class="nav-search">
+        <span class="nav-search-input ac-input-wrapper ac-input-suffix">
+          <input
+            v-model="keyword"
+            aria-label=""
+            placeholder=""
+            autocomplete="off"
+            minlength=""
+            maxlength=""
+            type="text"
+            class="ac-input"
+            id="nav-search"
+            @keyup.enter="search"
+          />
+          <div class="ac-input-suffix-item" id="nav-search-btn" @click="search">
+            <span class="ac-icon"><i class="iconfont">&#xe15d;</i></span>
+          </div>
         </span>
-        <span class="brand-text">
-          <strong>AcSaver</strong>
-          <small>本地资料库</small>
+      </div>
+      <div class="nav-user">
+        <a href="https://github.com/dolaCmeo/acfunsdk" target="_blank" rel="noopener" class="nav-user-item">
+          <span class="icon ac-icon"><i class="iconfont">&#xe353;</i></span>
+          <p class="desc">AcSDK</p>
+        </a>
+        <a href="https://github.com/dolaCmeo/acsaver" target="_blank" rel="noopener" class="nav-user-item">
+          <span class="icon ac-icon"><i class="iconfont">&#xe62e;</i></span>
+          <p class="desc">AcSaver</p>
+        </a>
+        <button
+          type="button"
+          class="online-resource-btn"
+          :class="{ active: onlineResourcesEnabled }"
+          :aria-pressed="onlineResourcesEnabled"
+          :title="
+            onlineResourcesEnabled
+              ? '已关联在线资源：本地缺失的用户头像将临时从 AcFun 在线加载（不写入本地库）；点击关闭'
+              : '关联在线资源：开启后本地缺失的用户头像将临时从 AcFun 在线加载（不写入本地库）'
+          "
+          @click="toggleOnlineResources()"
+        >
+          <span class="ac-icon"><i class="iconfont">&#xe3c9;</i></span>
+          <span>{{ onlineResourcesEnabled ? '已关联在线资源' : '关联在线资源' }}</span>
+        </button>
+        <a :href="resolvedReferer" target="_blank" rel="noopener" class="user-upload" id="online-link">
+          <button type="button" class="ac-button ac-button-primary ac-button-normal">
+            <span class="ac-icon" style="margin-right: 4px"><i class="iconfont">&#xe3c9;</i></span> 去线上
+          </button>
+        </a>
+      </div>
+    </div>
+
+    <!-- 详情页：原版 acsaver.js SAVER.html.header -->
+    <div v-else class="nav">
+      <div class="nav-links">
+        <a :href="logoHref" class="logo">
+          <img src="/assets/img/acsaverlogo.svg" width="94" height="30" alt="AcSaver" />
+        </a>
+      </div>
+      <div class="nav-title" style="display: none"><a href=""></a></div>
+      <div class="nav-bread">
+        <template v-if="breadcrumb && breadcrumb.parentName">
+          <a :href="breadcrumb.parentHref || channelHref(breadcrumb.parentId)" target="_blank" class="channel-second">{{ breadcrumb.parentName }}</a>
+        </template>
+        <template v-if="breadcrumb && breadcrumb.name">
+          <a :href="channelHref(breadcrumb.id)" target="_blank" class="channel-third">{{ breadcrumb.name }}</a>
+        </template>
+        <a v-if="bangumiBreadcrumb" href="https://www.acfun.cn/bangumilist" target="blank" class="channel-second">番剧</a>
+      </div>
+      <div class="nav-guide">
+        <span class="nav-guide-main">导航<span class="ac-icon"><i class="iconfont">&#xe15c;</i></span></span>
+        <ul class="nav-guide-2">
+          <li v-for="item in navItems" :key="item.navName" class="nav-guide-2-item">
+            <a :href="absoluteAcfun(item.link)" target="_blank">{{ item.navName }}</a>
+            <ul class="nav-guide-3">
+              <li v-for="sub in item.children" :key="`${item.navName}-${sub.navName}`" class="nav-guide-3-item">
+                <a :href="absoluteAcfun(sub.link)" target="_blank">{{ sub.navName }}</a>
+              </li>
+            </ul>
+          </li>
+          <div class="nav-guide-3-place"></div>
+        </ul>
+      </div>
+      <div class="nav-entrance-wrap" style="display: none">
+        <a href="/index.html" class="nav-mall">
+          <span class="ac-icon"><i class="iconfont">&#xe3c5;</i></span>
+          <span class="entrance-title">近期保存内容</span>
+        </a>
+        <a href="/feed.html" class="face-catcher">
+          <span class="ac-icon"><i class="iconfont">&#xe3c4;</i></span>
+          <span class="entrance-title">近期保存动态</span>
+        </a>
+      </div>
+      <div class="nav-search">
+        <span class="nav-search-input ac-input-wrapper ac-input-suffix">
+          <input
+            v-model="keyword"
+            aria-label=""
+            placeholder=""
+            autocomplete="off"
+            minlength=""
+            maxlength=""
+            type="text"
+            class="ac-input"
+            id="nav-search"
+            @keyup.enter="search"
+          />
+          <div class="ac-input-suffix-item" id="nav-search-btn" @click="search">
+            <span class="ac-icon"><i class="iconfont">&#xe15d;</i></span>
+          </div>
         </span>
-      </RouterLink>
-
-      <nav class="site-nav" aria-label="主导航">
-        <RouterLink to="/" class="nav-link" :class="{ 'is-active': homeActive }">资料库</RouterLink>
-      </nav>
-
-      <span class="schema-chip" title="当前前端支持 acfunsdk saver 数据契约 schema 1">
-        <span class="schema-dot" aria-hidden="true"></span>
-        schema 1 · 只读浏览
-      </span>
+      </div>
+      <div class="nav-user">
+        <a href="https://github.com/dolaCmeo/acfunsdk" target="_blank" rel="noopener" class="user-favourite nav-user-item">
+          <span class="icon ac-icon"><i class="iconfont">&#xe353;</i></span>
+          <p class="desc">AcSDK</p>
+        </a>
+        <a href="https://github.com/dolaCmeo/acsaver" target="_blank" rel="noopener" class="user-creative nav-user-item">
+          <span class="icon ac-icon"><i class="iconfont">&#xe62e;</i></span>
+          <p class="desc">AcSaver</p>
+        </a>
+        <button
+          type="button"
+          class="online-resource-btn"
+          :class="{ active: onlineResourcesEnabled }"
+          :aria-pressed="onlineResourcesEnabled"
+          :title="
+            onlineResourcesEnabled
+              ? '已关联在线资源：本地缺失的用户头像将临时从 AcFun 在线加载（不写入本地库）；点击关闭'
+              : '关联在线资源：开启后本地缺失的用户头像将临时从 AcFun 在线加载（不写入本地库）'
+          "
+          @click="toggleOnlineResources()"
+        >
+          <span class="ac-icon"><i class="iconfont">&#xe3c9;</i></span>
+          <span>{{ onlineResourcesEnabled ? '已关联在线资源' : '关联在线资源' }}</span>
+        </button>
+        <a :href="resolvedReferer" target="_blank" rel="noopener" class="user-upload" id="online-link">
+          <button type="button" class="ac-button ac-button-primary ac-button-normal">
+            <span class="ac-icon" style="margin-right: 4px"><i class="iconfont">&#xe3c9;</i></span> 看线上
+          </button>
+        </a>
+      </div>
     </div>
   </header>
 </template>
-
-<style scoped>
-.site-header {
-  position: sticky;
-  top: 0;
-  z-index: 40;
-  border-bottom: 1px solid rgba(228, 232, 239, 0.85);
-  background: rgba(255, 255, 255, 0.86);
-  backdrop-filter: blur(14px) saturate(1.3);
-}
-
-.header-inner {
-  display: flex;
-  align-items: center;
-  gap: 28px;
-  min-height: 64px;
-}
-
-.brand {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  flex: none;
-}
-
-.brand-mark {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 36px;
-  height: 36px;
-  border-radius: 11px;
-  background: linear-gradient(135deg, #ff8a3d, #ef4a00);
-  color: #ffffff;
-  box-shadow: 0 8px 18px -8px rgba(239, 74, 0, 0.8);
-}
-
-.brand-text {
-  display: flex;
-  flex-direction: column;
-  line-height: 1.1;
-}
-
-.brand-text strong {
-  font-size: 18px;
-  font-weight: 800;
-  letter-spacing: -0.02em;
-}
-
-.brand-text small {
-  margin-top: 3px;
-  color: var(--text-muted);
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0.04em;
-}
-
-.site-nav {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  align-self: stretch;
-}
-
-.nav-link {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  padding: 0 12px;
-  color: var(--text-soft);
-  font-size: 14px;
-  font-weight: 650;
-  transition: color 0.15s ease;
-}
-
-.nav-link:hover {
-  color: var(--text);
-}
-
-.nav-link.is-active {
-  color: var(--text);
-}
-
-.nav-link.is-active::after {
-  content: '';
-  position: absolute;
-  right: 12px;
-  bottom: 0;
-  left: 12px;
-  height: 3px;
-  border-radius: 3px 3px 0 0;
-  background: var(--accent);
-}
-
-.schema-chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  margin-left: auto;
-  padding: 5px 11px;
-  border: 1px solid var(--border);
-  border-radius: 999px;
-  background: var(--bg-subtle);
-  color: var(--text-soft);
-  font-size: 12px;
-  font-weight: 600;
-  white-space: nowrap;
-}
-
-.schema-dot {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: #22a06b;
-  box-shadow: 0 0 0 3px rgba(34, 160, 107, 0.14);
-}
-
-@media (max-width: 640px) {
-  .header-inner {
-    gap: 12px;
-  }
-
-  .brand-text small {
-    display: none;
-  }
-
-  .schema-chip {
-    padding: 4px 9px;
-    font-size: 11px;
-  }
-
-  .nav-link {
-    padding: 0 8px;
-  }
-}
-</style>
