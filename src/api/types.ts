@@ -252,12 +252,53 @@ export interface CommentsFile {
   sub: Record<string, CommentEntry[]>;
 }
 
+export interface AdvancedDanmakuPoint {
+  pos?: { x?: number; y?: number; z?: number };
+  rotate?: { x?: number; y?: number; z?: number };
+  scale?: { x?: number; y?: number; z?: number };
+}
+
+export interface AdvancedDanmakuFrame {
+  from: AdvancedDanmakuPoint;
+  to: AdvancedDanmakuPoint;
+  timingFunction?: string;
+  staticTime?: number;
+  moveTime?: number;
+}
+
+export interface AdvancedDanmakuWordStyle {
+  font?: string;
+  size?: number;
+  bold?: boolean;
+  stroke?: boolean;
+  color?: string;
+  blur?: number;
+  shadow?: { x?: number; y?: number; color?: string; blur?: number } | null;
+  shine?: { color?: string; blur?: number; size?: number } | null;
+}
+
+export interface AdvancedDanmaku {
+  id?: string;
+  content: string;
+  contentType?: number;
+  startTime?: number;
+  durationTime?: number;
+  zIndex?: number;
+  anchor?: number;
+  wordStyle?: AdvancedDanmakuWordStyle;
+  animationFrames?: AdvancedDanmakuFrame[];
+  rotate?: { x?: number; y?: number; z?: number };
+  scale?: { x?: number; y?: number; z?: number };
+}
+
 export interface DanmakuItem {
   time_ms: number;
   mode: number;
   color: number;
   size: number;
   text: string;
+  type?: number;
+  advanced?: AdvancedDanmaku | null;
 }
 
 export interface DanmakuFile {

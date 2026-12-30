@@ -2,7 +2,7 @@
 
 AcFun Saver 资料库的本地只读浏览前端：**Vite + Vue 3 + TypeScript + Vue Router（history 模式）**，纯静态 SPA。
 
-本版本在复刻原版 **acsaver 0.1.5** 离线模板的基础上，进一步与 **AcFun 线上原型**做了三方对照（线上 O ↔ 原版离线 S ↔ 本前端 U）：保留离线专属定位（本地链接、DPlayer、本地“最新保存”、离线蓝色反色识别链接与“看线上”入口），同时把会员空间、评论区双模式/折叠、详情页统计/分享/简介折叠、动态互动栏顺序与首页卡片信息密度向线上原型对齐。完整对照表与证据见 [`docs/online-prototype-diff.md`](docs/online-prototype-diff.md)。
+本版本在复刻原版 **acsaver 0.1.5** 离线模板的基础上，进一步与 **AcFun 线上原型**做了三方对照（线上 O ↔ 原版离线 S ↔ 本前端 U）：保留离线专属定位（本地链接、本地“最新保存”、离线蓝色反色识别链接与“看线上”入口），播放器提供三引擎切换（默认复刻线上 `#ACPlayer`，另含 DPlayer 1.27.1 与浏览器原生）并支持普通/高级弹幕渲染；同时把会员空间、评论区双模式/折叠、详情页统计/分享/简介折叠、动态互动栏顺序与首页卡片信息密度向线上原型对齐。完整对照表与证据见 [`docs/online-prototype-diff.md`](docs/online-prototype-diff.md)。
 
 数据读取全部适配到 acfunsdk saver 的 **schema 1 JSON 契约**，并可选读取 `detail.raw` 还原平台展示字段。旧版自定义新设计（`main.css`、Vue 重写卡片/播放器/评论区）已移除。
 
@@ -57,12 +57,16 @@ npm run preview:fixture # http://127.0.0.1:4173/ 加载 contract/fixtures 示例
 - **番剧列表**：`ac-bangumi-list / ac-mod-ul / ac-mod-li` 封面墙，追番数用 `stowCountShow`（raw）或 `stow_count` 回退，`<em>` 显示 `latestItem`；缺省不伪造文案。
 - **动态流**：`ac-member / feeds-panel` 原壳层，最多最近 9 条；完整复刻认证图标、图片宫格、转发卡片（本地已保存的 video/article 改写为本地链接，否则保留原外链）、互动区与线上“更多”链接。
 - **视频/番剧/直播**：
-  - 原版 `player-box / ACPlayer / DPlayer` 结构与参数（截图、热键、0.7 音量、mutex、右键“去AcFun看原片”）；弹幕通过自定义 DPlayer `apiBackend` 由 schema 1 `danmaku.json` 本地喂入（不请求网络）；发送弹幕提示只读。
-  - `file:` 协议下保持原版原生 `<video controls>` + 跨域提示文案分支。
-  - 分 P / 分集 / 场次点击切换（不重建播放器，使用 `dp.switchVideo`）；缺失视频分 P 显示缺片提示；番剧同步更新 `.episode` 标题与 `current-priority`。
+  - **三引擎播放器**（切换栏在播放器下方，偏好存 `localStorage['acsaver.playerEngine']`，支持 `?player=acplayer|dplayer|native` 仅本页覆盖；`file:` 强制原生）：
+    - **复刻 ACPlayer（默认）**：原生 `<video>` + 线上同构 DOM/类名（`.container-player > .container-video > video + .danmaku-screen + .danmaku-g-rendered-stage + .container-plugins-inner`），复用 `public/assets/css/player.css`；工具栏/面板/图标与线上一致，含播放/下一P/时间/进度条 + scenes 雪碧图预览、只读清晰度（`parts[].video.quality`，直播显示“直播”）、倍速、音量、洗脑循环、设置（分P连播/自动播放，鬼畜变声/视频滤镜置灰）、观影模式（固定于 60px header 下方 + 模糊暗化背景 + 结束层）、网页全屏、桌面全屏、**画中画（新增）**、键盘快捷键；弹幕条为只读（弹幕数/开关/设置面板：显示区域、字体大小、弹幕速度、不透明度、恢复默认；只读提示、样式/表情/高级弹幕按钮点击 toast、发送禁用）。
+    - **DPlayer（1.27.1）**：保留原版 DPlayer 结构与参数（截图、热键、0.7 音量、mutex、右键“去AcFun看原片”），弹幕通过自定义 `apiBackend` 由 schema 1 `danmaku.json` 本地喂入（不请求网络），只显示普通弹幕；发送弹幕提示只读。
+    - **浏览器原生**：`<video controls>` + poster，不支持弹幕/缩略图；`file:` 下显示原版跨域提示文案。
+  - **弹幕引擎**：普通弹幕（mode 1 滚动 / 4 底部 / 5 顶部 / 6 逆向 / 7 按滚动）用 rAF + `video.currentTime` 调度与轨道分配；高级弹幕（契约 `type: 1` + `advanced` 对象）用 CSS `@keyframes` 渲染（九宫格 anchor、rotate/scale、描边/阴影/发光/模糊、staticTime/moveTime 多帧、Base64 图片白名单）；暂停/seek/倍速/切 P 同步；开关、不透明度、字号、速度、显示区域即时生效并持久化（`acsaver.danmakuSettings`）。
+  - 引擎切换保留 `currentTime/paused/volume/muted/playbackRate/loop`；DPlayer 缺失或初始化失败自动回退原生并提示。
+  - 分 P / 分集 / 场次点击切换（DPlayer 使用 `dp.switchVideo`，复刻引擎重新加载 `<video>` 并重建弹幕）；缺失视频分 P 显示缺片提示；番剧同步更新 `.episode` 标题与 `current-priority`。
   - 右侧弹幕列表：原版折叠动画（`danmaku-fold/unfold`）、时间/内容/UID 图标、`data-*` 属性、点击按**整数秒**跳转且不自动播放、`共N条`。
-  - 视频/番剧 DPlayer 切 P 时恢复评分/选集/分段列表（video 首项 <2 时隐藏）、番剧季度列表（`relatedBangumis`）、右侧“最新保存”推荐（仅同类型、排除当前、最多 9 条）。
-  - 有 `parts[].scenes` 时，前端读取本地 VTT+雪碧图合成 100 格横条作为 DPlayer 进度预览图（还原原版 `thumbnails.png` 的悬停效果）。
+  - 切 P 时恢复评分/选集/分段列表（video 首项 <2 时隐藏）、番剧季度列表（`relatedBangumis`）、右侧“最新保存”推荐（仅同类型、排除当前、最多 9 条）。
+  - 有 `parts[].scenes` 时，前端读取本地 VTT+雪碧图合成 100 格横条作为进度预览图（还原原版 `thumbnails.png` 的悬停效果；DPlayer 与复刻引擎均支持）。
   - 标题与操作区向线上对齐：无旧离线加的 `.cache` 与 `#srcUrl` 锚点；分享显示“分享”，补“手机看”文案、`.more-action` 举报菜单、UP 区“鼓励”按钮（跳线上）、发布日期只到日；简介按线上 `.gheight`/`.fold` 折叠并带 `展开/收起` 交互。
   - 分享模块：补贴吧/微博/Qzone 真实外部分享链接；二维码用本地 `qrcode-generator` 生成（`data:` 图，需服务端 CSP 允许），复制按钮可用；弹层由 CSS hover 驱动。
 - **文章**：原版双栏 `art-title / article-parent / census / article-up / article-content / article-operation / bd_tag / #up-info`；去掉线上没有的 `.cache`、分享显示“分享”、作者行头像用线上 `div` 背景图、日期不补零且不含秒、补线上 `.action-up`（回复/举报）、两处 `.sharehead` 带 3 个真实分享外链；“展开/Part”条因 schema 1 只提供合并后的 `content.html` 而不拆分，正文用单一 `#content-part1` 渲染。
@@ -103,6 +107,7 @@ npm run preview:fixture # http://127.0.0.1:4173/ 加载 contract/fixtures 示例
 - **保存评论时默认不存头像**：`SaverConfig.include_comment_avatars` 默认 `False`；需要时显式传 `SaverConfig(include_comment_avatars=True)`，或 CLI `download --comment-avatars`。开启后 `save_comments` 收集 hot/root/sub 去重后的评论用户，给 AcFun 头像 URL 追加 `?imageView2/1/w/80/h/80` 缩略图参数（第三方头像原样），8 路并发保存到 `member/<uid>/avatar.<ext>` 并写回 `comments.json` 的 `user.avatar`（保留 `avatar_url`）；已有文件复用，单条失败只汇总一条 warning、不阻塞评论保存。
 - **保存其他内容自动保存对应头像**：视频、文章、番剧、动态保存时从 raw 的 `user.headUrl` / `userHeadImgInfo` 取作者头像（`avatarImage` 是头像框，不使用），下载到 `member/<uid>/avatar.<ext>` 并写入 `members[uid].avatar`；会员与直播仍分别写入 `member.avatar` / `live.avatar`。同一 uid 已存在头像文件时直接复用（不重复下载）。
 - **已有库回填（评论头像，可选）**：`python -m acfunsdk.saver backfill-avatars <root> [--dry-run] [--limit N] [--workers 8] [--json]`。扫描 `data/*/*.comments.json`，复用已有 `member/<uid>/avatar.*`，缺失且有 `avatar_url` 的下载缩略图并写回 `user.avatar`；幂等。真实库实测：6453 条评论 / 5805 个用户 / 4726 个不同头像 URL，回填 5794 个头像、0 失败、写回 6438 条评论，头像共 63.1MB（平均 11.1KB；原图平均 119–193KB、最大 1.4MB，因此不直接保存原图）。
+- **已有库回填（弹幕，可选）**：`python -m acfunsdk.saver backfill-danmaku <root> [--dry-run] [--limit N] [--type all|video|bangumi] [--json]`（+ `--cookie-dir/--loading/--proxy/--timeout`）。用保存的 `parts[].id`（分 P 视频 id）重新拉取弹幕并写回 `data/<type>/<id>.<part>.danmaku.json`，保留 `type`（0 普通/1 高级）与 `advanced` 对象；接口返回 0 条或失败时保留原文件并汇总 warning；内容一致不写盘（幂等）。
 - **没有头像时使用默认头像**：前端默认只用本地头像——`user.avatar` / `members[uid].avatar` / `member.avatar` / `live.avatar`，或按 uid 探测本地 `member/<uid>/avatar.{png,jpg,jpeg,webp,gif}`（结果按 uid 缓存，兼容旧 acsaver 迁移库）；找不到或加载失败回退 `defaultAvatar.jpg`（`src/legacy/avatar.ts` 的 `useCommentAvatar`，评论与楼中楼共用；`loading=lazy`、`decoding=async`、`@error` 逐级推进）。**默认不请求任何远程头像**。
 - **“关联在线资源”按钮（顶部导航右侧）**：`SiteHeader.vue` 右侧新增开关（主页面与详情页 header 都有），默认关闭、状态存 `sessionStorage`（仅本会话临时生效，不写入本地库）。开启后，本地缺失的用户头像会临时用 `avatar_url` 从 AcFun CDN 在线加载；离线或加载失败仍回退默认头像；关闭后不发起远程请求。实现：`src/legacy/onlineResources.ts` 的 `onlineResourcesEnabled` / `toggleOnlineResources()`，`commentAvatarCandidates` 仅在开启且在线时加入远程候选。
 - **CSP**：`img-src 'self' data: https://imgs.aixifan.com https://tx-free-imgs.acfun.cn https://tx-free-imgs2.acfun.cn https://ali-imgs.acfun.cn https://thirdqq.qlogo.cn`（头像 CDN 域名仅用于“关联在线资源”开启时的在线兜底；默认离线不触发）。
@@ -124,7 +129,7 @@ AcFun 评论用户可能佩戴头像框：评论接口返回 `avatarFrame`（整
 ## 静态资源
 
 `public/assets/` 即原版 `assets @ 951b6e4` 分支内容（`css/ font/ img/ emot/ js/`、`favicon.ico`），构建时原样复制到 `dist/assets/`。其中：
-- `js/DPlayer.min.js`、`js/viewer.min.js` 为原版静态脚本，由 `index.html` 同步加载；
+- `js/DPlayer.min.js`（已升级到 1.27.1，sha256 `930AA94317D71F1459823CDA409DA8453078AF00FE405027C67932445EC997E8`）、`js/viewer.min.js` 为原版静态脚本，由 `index.html` 同步加载；
 - `js/config.js`、`js/acsaver.js`、`js/lazyload*.js`、`js/html2canvas.min.js` 为原版资产留档（当前 Vue 实现只使用其中 `CONFIG.navData` 的转换副本 `src/data/navData.ts`，不执行原 `acsaver.js`）；
 - 新增 `js/qrcode.min.js`（原版 assets 无二维码库，运行补生成二维码用）。
 - 新增 `css/space.css` 与 `img/space/`（21 张背景/图标，全部本地文件，无远程 URL）：会员空间页专用，规则作用域限定在 `#ac-space`，不污染其他页。
@@ -169,15 +174,16 @@ acsaver-ui/
 │   │   ├── avatar.ts              # 评论头像多级回退（本地 → 本地探测 → 可选在线兜底 → 默认）
 │   │   ├── onlineResources.ts     # 顶部“关联在线资源”开关（默认关；开启后临时在线加载缺失头像）
 │   │   ├── avatarFrames.ts        # 头像框：本地资源 → 可选在线加载 → 都没有则不显示
-│   │   ├── thumbs.ts              # scenes VTT/雪碧图 → DPlayer 进度预览横条
+│   │   ├── player/                # 播放器纯逻辑：types/引擎偏好/设置/普通弹幕/高级弹幕/关键帧
+│   │   ├── thumbs.ts              # scenes VTT/雪碧图 → 进度预览横条
 │   │   ├── qr.ts                  # 二维码填充
 │   │   └── pageStyle.ts           # 按路由切换原版页面 CSS / referer meta
-│   ├── components/                # 原版壳层/双模式评论区（含盖楼组件）/DPlayer/推荐/错误页等
+│   ├── components/                # 原版壳层/双模式评论区（含盖楼组件）/播放器（LegacyPlayer + players/）/推荐/错误页等
 │   ├── views/                     # Home/Anime/Feed/Video/Bangumi/Article/Moment/Live/Member(线上空间)/NotFound
 │   ├── data/navData.ts            # 原版 config.js 的 CONFIG.navData 转换副本
 │   ├── data/emotion_map.json      # 表情映射（packages/acfun/aliases/remote/unavailable）
 │   ├── data/avatar_frames.json    # 头像框映射（id → avatar-frame/<id>.<ext>，采集自公开评论/用户数据）
-│   └── styles/compat.css          # 极少兼容样式（播放器缺片提示）
+│   └── styles/compat.css + player-extra.css  # 兼容样式（播放器缺片提示/player.css 覆盖/新增按钮与观影模式）
 ├── docs/online-prototype-diff.md  # 线上 O / 原版离线 S / 当前 U 三方差异报告
 └── dist/                          # 构建产物（assets 下同时包含 Vite bundle 与原版静态资源）
 ```
@@ -187,7 +193,7 @@ acsaver-ui/
 - `npm test`：
   1. `test:contract`：示例 fixture + draft-07 schema 校验（shards/details/comments/danmaku/scenes/invalid）；
   2. `test:sdk-contract`：vendor 的官方 SDK 契约（11 schemas / 15 fixtures / 2 invalid）；
-  3. `test:legacy`：原版显示格式、`unix2datestr` 与线上评论时间格式、`slashDate`、表情替换、评论分页（有/无 floor）与盖楼链构建/排序/分页、弹幕/DPlayer 转换、视频/番剧/文章/动态模型回退、迁移 member 空 profile、danmaku part 兼容、schema 不匹配错误。
+  3. `test:legacy`：原版显示格式、`unix2datestr` 与线上评论时间格式、`slashDate`、表情替换、评论分页（有/无 floor）与盖楼链构建/排序/分页、弹幕/DPlayer 转换（含 `type/advanced` 保留与过滤）、引擎偏好/回退、播放器设置、普通弹幕分类/轨道/位置、高级弹幕归一化/关键帧/文本样式、视频/番剧/文章/动态模型回退、迁移 member 空 profile、danmaku part 兼容、schema 不匹配错误。
 - 构建后已用 ego 浏览器在 fixture 预览与 SDK 真实只读服务（`.preview-real`）逐页验证：首页、视频、番剧、文章、动态流、动态详情、直播、会员空间、404；验证过 DPlayer 播放与弹幕叠加、分 P 切换、场景缩略图悬停、评论分页/跳页/工具栏翻页、默认/盖楼模式切换、楼中楼展开收起、简介展开收起、图片 Viewer、分享弹窗悬停、二维码生成、会员 4 主 tab 与子 tab/排序切换、旧 `.html` 直达。
 - 真实素材上仅观察到 schema 1 契约本身的限制（见下）。
 
@@ -197,7 +203,7 @@ acsaver-ui/
 - 线下蓝色（原色反色）链接/标识与离线导航是有意保留的线下识别设计；线上 header/footer 各页不统一且含登录/投稿/广告，未照搬。
 - `/member/feeds` 线上匿名访问 302 跳首页，无法匿名对照；U 的 `/feed` 仍是旧 `member-feed-*` 卡片流，可能落后于当前线上动态卡（线上会员空间动态已升级为 `.ac-dynamic-card`）。
 - 文章多 Part：schema 1 只暴露合并后的 `content.html` 与 `images`，无分 Part 标题/HTML 数组；原版 `RAW.parts` 内容含远程图片且未经消毒，前端不会直接渲染。因此文章显示单一 `#content-part1`，无多 Part 切换条（目录标题仍来自 raw）。
-- 弹幕：schema 1 每项只有 `time_ms/mode/color/size/text`，原版 `userId` 丢失，弹幕列表的 `data-user/title` 为空；DPlayer 播放映射中 mode→type 采用语义对应（2/5 顶部、3/4 底部、其余滚动），不同于原版脚本直接 `mode-1` 的小瑕疵。旧版每次切 P 收不到新弹幕、只读模式等已安全修正。
+- 弹幕：契约条目为 `time_ms/mode/color/size/text`，可选 `type`（0 普通/1 高级）与 `advanced` 对象；原版 `userId` 丢失，弹幕列表的 `data-user/title` 为空；DPlayer 播放映射中 mode→type 采用语义对应（2/5 顶部、3/4 底部、其余滚动）且过滤高级弹幕（高级弹幕仅在复刻 ACPlayer 渲染）。旧库无 `type` 字段按普通弹幕处理，可用 `backfill-danmaku` 回填（部分视频接口返回 0 条时保留原文件）。
 - 封面：原版番剧竖版 `coverV._` 在 schema 1 中不存在，统一使用 `detail.cover`；卡片按原版 148×197 容器显示。
 - 进度条预览：仅当 `parts[].scenes` 存在（有 VTT + 雪碧图）时生成；无 scenes 且 schema 1 未提供旧 `thumbnails.png`，因此该分 P 无预览图（原版会在保存时用 ffmpeg 生成 100 帧横条，新 SDK 暂未生成）。
 - 评论：`comments.total` 可能大于本地实际保存的 hot/root/sub 数量（如 8109 vs 6410），默认模式分页基于本地 root 的 100 楼分桶、盖楼模式基于本地链分页，页数会少于线上服务端分页；“共 N 条回复”的 N 是本地已保存回复数而非线上总回复数；schema 中子回复 `floor` 是楼内序号（常为 1），因此盖楼模式只在无父引用根楼上显示楼层号。头像只用本地路径，真实库常见 `avatar: null` + 远程 `avatar_url` 时会显示默认头像。评论/文章/动态里的 UBB 表情由前端按打包的线上表情包（23 包 871 个 + 旧别名 468 条）替换为本地图片；未知或线上已下架的旧表情（如 `acdog,*`）显示为 `[表情]`（不会输出坏图或原始令牌）。线上新增表情后可重跑 `node scripts/sync-emotions.mjs` 更新。

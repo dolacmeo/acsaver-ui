@@ -1,8 +1,20 @@
 <script setup lang="ts">
-import { nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
-import type { DPlayerDanmaku, LegacyDanmakuItem } from '../legacy/data';
-import { toDplayerDanmaku } from '../legacy/data';
-import { buildScenesThumbnails, type ScenesLike } from '../legacy/thumbs';
+import { computed, nextTick, ref, watch } from 'vue';
+import type { LegacyDanmakuItem } from '../legacy/data';
+import type { PlayerEngine, PlayerHandle, PlayerPartProps, PlayerSettings, PlayerState } from '../legacy/player/types';
+import { defaultPlayerState } from '../legacy/player/types';
+import {
+  ENGINE_LABELS,
+  PLAYER_ENGINES,
+  isPlayerEngine,
+  readEnginePreference,
+  resolvePlayerEngine,
+  writeEnginePreference,
+} from '../legacy/player/enginePreference';
+import { loadPlayerSettings, sanitizePlayerSettings, savePlayerSettings } from '../legacy/player/playerSettings';
+import AcPlayerEngine from './players/AcPlayerEngine.vue';
+import DPlayerEngine from './players/DPlayerEngine.vue';
+import NativeEngine from './players/NativeEngine.vue';
 
 const props = withDefaults(
   defineProps<{
@@ -11,9 +23,12 @@ const props = withDefaults(
     danmaku?: LegacyDanmakuItem[] | null;
     sourceUrl?: string;
     errorText?: string;
-    scenes?: ScenesLike | null;
+    scenes?: PlayerPartProps['scenes'];
     videoWidth?: number | null;
     videoHeight?: number | null;
+    qualityLabel?: string | null;
+    nextLabel?: string | null;
+    isLive?: boolean;
   }>(),
   {
     videoUrl: null,
@@ -24,251 +39,212 @@ const props = withDefaults(
     scenes: null,
     videoWidth: null,
     videoHeight: null,
+    qualityLabel: null,
+    nextLabel: null,
+    isLive: false,
   },
 );
 
-const isLocal = typeof window !== 'undefined' && window.location.protocol === 'file:';
-const localVideo = ref<HTMLVideoElement | null>(null);
-const videoStatus = ref<HTMLElement | null>(null);
+const emit = defineEmits<{ (e: 'next'): void }>();
 
-let dp: any = null;
-let activeDan: DPlayerDanmaku[] = [];
-let currentVideoUrl: string | null = null;
-let destroyed = false;
-let playerSeq = 0;
-let thumbSeq = 0;
+const isFile = typeof window !== 'undefined' && window.location.protocol === 'file:';
 
-function setPlayStatus(status: 'play' | 'pause'): void {
-  videoStatus.value?.setAttribute('data-bind-attr', status);
-}
-
-function danmakuBackend() {
-  return {
-    read(options: { url: string; success: (data: DPlayerDanmaku[]) => void; error: (msg?: string) => void }): void {
-      options.success(activeDan.map((item) => ({ ...item })));
-    },
-    send(options: { url: string; data: unknown; success: () => void; error: (msg?: string) => void }): void {
-      options.error('本地资料库为只读模式，不能发送弹幕');
-    },
-  };
-}
-
-function destroyPlayer(): void {
-  if (dp) {
-    try {
-      dp.destroy();
-    } catch {
-      /* ignore */
-    }
-    dp = null;
-  }
-  playerSeq++;
-  currentVideoUrl = null;
-  setPlayStatus('pause');
-}
-
-function syncDanmaku(): void {
-  activeDan = toDplayerDanmaku(props.danmaku ?? []);
-  if (!dp || !dp.danmaku) return;
+function readQueryEngine(): PlayerEngine | null {
+  if (typeof window === 'undefined') return null;
   try {
-    dp.danmaku.dan = activeDan.map((item) => ({ ...item }));
-    dp.danmaku.danIndex = 0;
-    dp.danmaku.clear();
-    dp.danmaku.seek();
+    const raw = new URLSearchParams(window.location.search).get('player');
+    return isPlayerEngine(raw) ? raw : null;
+  } catch {
+    return null;
+  }
+}
+
+function dplayerAvailable(): boolean {
+  return typeof (globalThis as any).DPlayer === 'function';
+}
+
+const queryEngine = readQueryEngine();
+const preferredEngine = ref<PlayerEngine>(queryEngine ?? readEnginePreference());
+const forceNative = ref(false);
+const fallbackHint = ref('');
+const playerSettings = ref<PlayerSettings>(loadPlayerSettings());
+const engineRef = ref<PlayerHandle | null>(null);
+let pendingSwitchState: PlayerState | null = null;
+let lastSwitchState: PlayerState | null = null;
+
+const engine = computed<PlayerEngine | null>(() => {
+  const hasVideo = Boolean(props.videoUrl);
+  if (!hasVideo) return null;
+  if (forceNative.value) return 'native';
+  return resolvePlayerEngine({
+    preferred: preferredEngine.value,
+    isFile,
+    hasVideo,
+    dplayerAvailable: dplayerAvailable(),
+  });
+});
+
+const barDisabled = computed(() => isFile || !props.videoUrl);
+
+const qualityText = computed(() => {
+  if (props.isLive) return '直播';
+  const q = String(props.qualityLabel ?? '').trim();
+  if (q) return q;
+  if (props.videoWidth && props.videoHeight) return `${props.videoWidth}×${props.videoHeight}`;
+  return '本地';
+});
+
+const hintText = computed(() => {
+  if (isFile) return 'file:// 模式仅支持原生播放（跨域限制无法加载弹幕）';
+  if (fallbackHint.value) return fallbackHint.value;
+  if (preferredEngine.value === 'dplayer' && !forceNative.value && !dplayerAvailable()) {
+    return 'DPlayer 脚本不可用，已回退浏览器原生';
+  }
+  return '';
+});
+
+const engineProps = computed<PlayerPartProps>(() => ({
+  videoUrl: props.videoUrl,
+  posterUrl: props.posterUrl,
+  danmaku: props.danmaku,
+  scenes: props.scenes,
+  videoWidth: props.videoWidth,
+  videoHeight: props.videoHeight,
+  sourceUrl: props.sourceUrl,
+  errorText: props.errorText,
+  qualityLabel: props.qualityLabel,
+  nextLabel: props.nextLabel,
+  isLive: props.isLive,
+  autoplay: playerSettings.value.autoPlay,
+  autoNext: playerSettings.value.autoNext,
+}));
+
+function captureState(): PlayerState {
+  const handle = engineRef.value;
+  try {
+    if (handle && typeof handle.getState === 'function') return handle.getState();
+  } catch {
+    /* ignore */
+  }
+  return defaultPlayerState();
+}
+
+async function applyToEngine(state: PlayerState): Promise<void> {
+  await nextTick();
+  await nextTick();
+  try {
+    engineRef.value?.applyState?.(state);
   } catch {
     /* ignore */
   }
 }
 
-async function updateThumbnails(): Promise<void> {
-  const my = ++thumbSeq;
-  const thumbs = await buildScenesThumbnails(props.scenes, props.videoWidth, props.videoHeight);
-  if (my !== thumbSeq || destroyed) return;
-  const container = dp?.container ?? document.getElementById('localPlayer');
-  const preview = container?.querySelector('.dplayer-bar-preview') as HTMLElement | null;
-  if (preview) preview.style.backgroundImage = thumbs ? `url("${thumbs}")` : '';
+async function switchEngine(target: PlayerEngine): Promise<void> {
+  if (isFile || !props.videoUrl) return;
+  if (engine.value === target && !forceNative.value) return;
+  const state = captureState();
+  pendingSwitchState = state;
+  lastSwitchState = state;
+  forceNative.value = false;
+  fallbackHint.value = '';
+  preferredEngine.value = target;
+  writeEnginePreference(target);
+  await applyToEngine(state);
+  pendingSwitchState = null;
 }
 
-async function createPlayer(): Promise<void> {
-  const url = props.videoUrl;
-  if (!url || isLocal || destroyed || dp) return;
-  const api = (globalThis as any).DPlayer;
-  const container = document.getElementById('localPlayer');
-  if (typeof api !== 'function' || !container) return;
-  const my = ++playerSeq;
-  const thumbs = await buildScenesThumbnails(props.scenes, props.videoWidth, props.videoHeight);
-  if (destroyed || my !== playerSeq || dp || props.videoUrl !== url) return;
-  activeDan = toDplayerDanmaku(props.danmaku ?? []);
-  try {
-    dp = new api({
-      container,
-      autoplay: false,
-      theme: '#618cd2',
-      loop: false,
-      lang: 'zh-cn',
-      screenshot: true,
-      hotkey: true,
-      preload: 'auto',
-      volume: 0.7,
-      mutex: true,
-      contextmenu: [
-        {
-          text: '去AcFun看原片',
-          link: props.sourceUrl || 'https://www.acfun.cn',
-        },
-      ],
-      video: {
-        url,
-        pic: props.posterUrl || undefined,
-        thumbnails: thumbs || undefined,
-        type: 'auto',
-      },
-      danmaku: {
-        id: '0',
-        api: 'local',
-        user: 'DIYgod',
-        addition: [],
-      },
-      apiBackend: danmakuBackend(),
-    });
-    currentVideoUrl = url;
-    dp.on('play', () => setPlayStatus('play'));
-    dp.on('pause', () => setPlayStatus('pause'));
-    setPlayStatus('pause');
-  } catch {
-    dp = null;
-    currentVideoUrl = null;
-  }
+async function onEngineFailed(): Promise<void> {
+  if (forceNative.value) return;
+  const state = pendingSwitchState ?? lastSwitchState ?? captureState();
+  forceNative.value = true;
+  fallbackHint.value = 'DPlayer 初始化失败，已回退浏览器原生';
+  await applyToEngine(state);
+  pendingSwitchState = null;
 }
 
-function syncVideo(): void {
-  const url = props.videoUrl;
-  if (isLocal) return;
-  if (!url) {
-    destroyPlayer();
-    return;
-  }
-  if (!dp) {
-    currentVideoUrl = null;
-    void nextTick(() => createPlayer());
-    return;
-  }
-  if (currentVideoUrl !== url) {
-    try {
-      dp.switchVideo({ url, pic: props.posterUrl || undefined, type: 'auto' });
-      currentVideoUrl = url;
-      syncDanmaku();
-      void updateThumbnails();
-    } catch {
-      /* ignore */
-    }
-  } else {
-    syncDanmaku();
-    void updateThumbnails();
-  }
+function onUpdatePlayerSettings(value: PlayerSettings): void {
+  playerSettings.value = sanitizePlayerSettings(value);
+  savePlayerSettings(playerSettings.value);
+}
+
+function onEnded(): void {
+  if (props.nextLabel && playerSettings.value.autoNext) emit('next');
+}
+
+function onNext(): void {
+  emit('next');
 }
 
 function seek(seconds: number): void {
   const target = Math.max(0, Number(seconds) || 0);
-  if (isLocal) {
-    if (localVideo.value) localVideo.value.currentTime = target;
-    return;
-  }
-  try {
-    if (dp && typeof dp.seek === 'function') dp.seek(target);
-  } catch {
-    /* ignore */
-  }
+  engineRef.value?.seek(target);
 }
 
-function onLocalPlay(): void {
-  setPlayStatus('play');
-}
-function onLocalPause(): void {
-  setPlayStatus('pause');
+function getEngine(): PlayerEngine | null {
+  return engine.value;
 }
 
-onMounted(() => {
-  if (isLocal) return;
-  syncVideo();
-});
+function getVideo(): HTMLVideoElement | null {
+  return engineRef.value?.getVideo?.() ?? null;
+}
 
 watch(
-  () => [props.videoUrl, props.danmaku, props.scenes] as const,
-  () => {
-    syncVideo();
+  () => props.videoUrl,
+  (url) => {
+    if (!url) fallbackHint.value = '';
   },
 );
 
-onBeforeUnmount(() => {
-  destroyed = true;
-  destroyPlayer();
-});
-
-defineExpose({ seek });
+defineExpose({ seek, getEngine, getVideo });
 </script>
 
 <template>
-  <div class="player-box" id="player-box">
+  <div class="player-box" id="player-box" :class="{ 'single-part': !nextLabel }">
     <div id="player">
       <div id="ACPlayer">
-        <div class="container-player" style="">
-          <div class="container-video">
-            <template v-if="isLocal">
-              <video
-                id="localPlayer"
-                ref="localVideo"
-                preload="auto"
-                :poster="posterUrl || 'cover._'"
-                controls
-                @play="onLocalPlay"
-                @pause="onLocalPause"
-              >
-                <source :src="videoUrl || ''" type="video/mp4" />
-              </video>
-            </template>
-            <template v-else>
-              <div id="localPlayer"></div>
-            </template>
-            <div v-if="!videoUrl" class="legacy-player-missing">
-              该分段暂无可播放的视频文件<span v-if="errorText">：{{ errorText }}</span>
-            </div>
-            <div class="container-plugins-inner">
-              <div class="container-controls">
-                <div class="control-bar-bottom">
-                  <template v-if="isLocal">
-                    <p>
-                      <span>⚠️</span>因为受到<a
-                        href="https://developer.mozilla.org/en-US/docs/Web/HTTP/CORS"
-                        target="_blank"
-                        rel="noopener"
-                        >浏览器跨域访问限制</a
-                      >，无法加载弹幕。如需观看弹幕，请使用http服务。(例如：<a
-                        href="https://github.com/civetweb/civetweb"
-                        target="_blank"
-                        rel="noopener"
-                        >推荐使用 CivetWeb</a
-                      >)
-                    </p>
-                  </template>
-                  <template v-else>
-                    <p>
-                      <span>✔️</span>已使用<a href="https://dplayer.diygod.dev/zh/" target="_blank" rel="noopener">DPlayer</a>播放器，可以加载本地弹幕
-                    </p>
-                  </template>
-                </div>
-                <div
-                  ref="videoStatus"
-                  class="video-status"
-                  data-bind-key="playStatus"
-                  data-bind-attr="pause"
-                ></div>
-              </div>
-            </div>
-          </div>
-          <div class="container-plugins-outer"></div>
+        <AcPlayerEngine
+          v-if="engine === 'acplayer'"
+          ref="engineRef"
+          v-bind="engineProps"
+          :player-settings="playerSettings"
+          @ended="onEnded"
+          @next="onNext"
+          @update:player-settings="onUpdatePlayerSettings"
+        />
+        <DPlayerEngine
+          v-else-if="engine === 'dplayer'"
+          ref="engineRef"
+          v-bind="engineProps"
+          @ended="onEnded"
+          @failed="onEngineFailed"
+        />
+        <NativeEngine
+          v-else-if="engine === 'native'"
+          ref="engineRef"
+          v-bind="engineProps"
+          @ended="onEnded"
+        />
+        <div v-if="!videoUrl" class="legacy-player-missing">
+          该分段暂无可播放的视频文件<span v-if="errorText">：{{ errorText }}</span>
         </div>
       </div>
+    </div>
+    <div class="player-engine-bar" role="group" aria-label="播放器引擎">
+      <span class="pe-label">播放器：</span>
+      <button
+        v-for="e in PLAYER_ENGINES"
+        :key="e"
+        type="button"
+        class="pe-btn"
+        :class="{ active: engine === e }"
+        :aria-pressed="engine === e"
+        :disabled="barDisabled"
+        @click="switchEngine(e)"
+      >
+        {{ ENGINE_LABELS[e] }}
+      </button>
+      <span class="pe-quality">清晰度：{{ qualityText }}</span>
+      <span class="pe-hint">{{ hintText }}</span>
     </div>
   </div>
 </template>

@@ -66,7 +66,7 @@
 
 | 项目 | O | S / 本轮前 U | 本轮后 U |
 | --- | --- | --- | --- |
-| 播放器 | 线上 `#ACPlayer`：在线弹幕发送条（`发送弹幕请先[登录]哟。`）、顶部滚动弹幕、清晰度/倍速、广告 | 替换为 **DPlayer** + “已使用DPlayer播放器”提示，只读 | 保留 **DPlayer** 本地播放/本地弹幕/分 P 切换/缩略图预览（离线核心功能，不做假的发送框） |
+| 播放器 | 线上 `#ACPlayer`：在线弹幕发送条（`发送弹幕请先[登录]哟。`）、顶部滚动弹幕、清晰度/倍速、广告 | 替换为 **DPlayer** + “已使用DPlayer播放器”提示，只读 | **三引擎**（默认复刻 ACPlayer + DPlayer 1.27.1 + 原生）：复刻引擎复用 `player.css`，含工具栏/面板/进度预览/只读清晰度/观影/网页全屏/全屏/画中画/只读弹幕条与设置面板；支持普通弹幕与高级弹幕（CSS keyframes）；DPlayer/原生保留为可切换引擎 |
 | `#movie-player` 占位节点 | `#main` 内有 `<div id="movie-player"></div>` | video 模板无（bangumi 有） | 未加（对视觉无影响，LegacyPlayer 自带挂载容器） |
 | 标题 `h1.title` | `<span>标题</span>`（或条件 `.reco-tag`），**无 `#srcUrl` 锚点** | `<a id="srcUrl">` 包裹 | **纯 `<span>` 文本，去掉 `#srcUrl`** |
 | 左侧统计 `.left-area` | 播放、弹幕、评论 3 项（弹幕 `2,308` 带逗号或原串），**无 `.cache`** | 多第 4 项 `.cache` 缓存时间；弹幕取 raw `danmakuCountShow`（`2308`） | **移除 `.cache`**；计数优先 raw Show 字段、缺失回退 meta/本地弹幕条数（逗号格式依赖 raw 保存值） |
@@ -149,7 +149,7 @@
 
 1. **线下蓝色（原色反色）识别**：离线导航链接（`AcSDK`、`AcSaver`）等使用蓝色标识线下属性，与线上红色/灰色区分。这是用户明确要求，保留。
 2. **统一离线 header 与精简 footer**：线上各页 header 本身就不统一且包含登录/投稿/商城/面捕；离线保留带“看线上”入口的统一 header、离线频道导航和精简版权 footer。
-3. **DPlayer 本地播放器替代线上 `#ACPlayer`**：线上播放器依赖在线流鉴权、弹幕发送/在线人数 API 与广告；DPlayer 直接播放本地文件、叠加本地弹幕、支持分 P 无缝切换、进度条缩略图。线上弹幕发送条（登录后发送）不做假控件。
+3. **三引擎播放器（默认复刻线上 `#ACPlayer`）**：线上播放器依赖在线流鉴权、弹幕发送/在线人数 API 与广告；本地复刻引擎使用原生 `<video>` + 线上同构 DOM/类名复用 `player.css`，支持本地普通/高级弹幕、分 P 切换、进度条缩略图、观影/网页全屏/全屏/画中画；同时保留 DPlayer 1.27.1 与浏览器原生作为可切换引擎（`?player=`/localStorage 偏好）。线上弹幕发送条、登录/在线人数/JoySound/鬼畜变声/视频滤镜不做假控件（只读提示/置灰）。
 4. **右栏与推荐内容使用本地“最新保存”**：线上“大家都在看 / 最新投稿”是全站或 UP 的实时 API 数据；离线只从本地分片取同类型已保存条目（排除当前、最多 9 条），断网可用。
 5. **首页“近期保存”而非排行榜、无线上筛选器**：本地内容按保存时间组织，不冒充全网排行榜；番剧列表与首页不加入数据不支持的筛选面板。
 6. **二维码本地生成**：线上用 `ksurl.cn` 远程二维码服务；离线用本地 `qrcode-generator` 按页面 URL 生成 data URL。社交图标 `.share-type` 保留并指向真实外部分享页。
@@ -225,7 +225,7 @@
 
 本轮验证：裁剪感知全页滚动扫描在 1366/2013 宽度下无真实元素重叠（之前 300+ 条为 `height:0; overflow:hidden` 的导航下拉子节点与固定 header 的误报）；1024/1280/1536/1920 同样通过。会员 tab/子 tab/排序/分享悬停、视频简介展开收起、评论默认/盖楼模式与楼中楼折叠、番剧/文章/动态/首页/feed/live 均回归通过。
 
-**保留的本地化功能与跳转**（本轮未改动）：线下蓝色反色链接与标识（`AcSDK`/`AcSaver`、“去线上”/“看线上”）、本地 `.html` 路由与 `legacyHref` 跳转、已保存内容优先本地链接、原版离线导航与 footer、DPlayer 本地播放、本地“最新保存”推荐、动态流卡片 `feed-more` 跳线上原动态、直播场次本地切换。
+**保留的本地化功能与跳转**（本轮未改动）：线下蓝色反色链接与标识（`AcSDK`/`AcSaver`、“去线上”/“看线上”）、本地 `.html` 路由与 `legacyHref` 跳转、已保存内容优先本地链接、原版离线导航与 footer、三引擎本地播放、本地“最新保存”推荐、动态流卡片 `feed-more` 跳线上原动态、直播场次本地切换。
 
 ## 9. 第三轮：离线表情完整化（2026-12-30）
 
@@ -275,3 +275,18 @@
 - SDK：`_comment_entry` 在评论 `user` 中保存 `avatar_frame`（id）与 `avatar_frame_url`（远程框 URL，供在线加载）；前端 `src/api/client.ts` 的 `parseCommentUser` 同步保留这两个字段（此前会过滤未知字段）。
 - 前端：`src/legacy/avatarFrames.ts` 的 `useAvatarFrame`（`LegacyCommentItem.vue` 默认模式 + `LegacyFloorItem.vue` 盖楼模式）按框 id 查本地包叠加 `img.avatar-bg-2018062102`；本地没有且“关联在线资源”开启时用保存的远程 URL 临时在线加载；都没有（或加载失败）则不渲染框。
 - 验证：真实库视频评论首页 28 个头像框叠加层（样本 80×70，位置=头像 x-14、y-15，与线上一致；懒加载下可见的 13 个全部加载成功）；线上专属框 id 240（用户“米大厚呀”，第 15 页）：开关关闭时不显示框，开启后自动在线加载 `https://imgs.aixifan.com/cms/2018_10_31/1540957784557.png`（nw=80），关闭后消失。`.preview-real` 的评论已从线上评论接口补入框字段用于验证（新保存的评论会由 SDK 自动写入）。
+
+## 10. 第四轮：三引擎播放器与高级弹幕（2026-12-31）
+
+**背景**：线上 `#ACPlayer` 已被 DPlayer 替代，缺失线上播放器外观、观影模式、网页全屏、画中画与高级弹幕。本轮按 `docs/player-plan.md`（v2 详细版）实施 Phase 0–5。
+
+**实现**：
+- 前端：`src/legacy/player/`（`types.ts`、`enginePreference.ts`、`playerSettings.ts`、`danmakuNormal.ts`、`danmakuKeyframes.ts`、`danmakuAdvanced.ts`）；`src/components/players/`（`AcPlayerEngine.vue`、`DPlayerEngine.vue`、`NativeEngine.vue`）；`LegacyPlayer.vue` 改为三引擎宿主 + 切换栏 + 状态迁移；`src/styles/player-extra.css` 补齐 `player.css` 缺失规则（`.container-controls { bottom:40px }`、`.container-player { z-index:2; overflow:visible }`、`.video-status` bottom 60px）与高级弹幕/普通弹幕/PiP/观影模式/切换栏样式；`VideoView/BangumiView/LiveView` 接线 `qualityLabel/nextLabel/@next/isLive`，视频页 `#main.single-part` 改为按分 P 数动态添加（多 P 显示下一 P 按钮）。
+- 数据：SDK `danmaku_to_contract` 保留 `type`（`danmakuType` 0/1）与 `advanced`（解析 `advancedDanmakuExtData`），新增 `backfill-danmaku` 命令（按 `parts[].id` 重拉弹幕、0 条保留原文件、幂等、dry-run）；SDK/前端/vendor 三份 `danmaku.schema.json` 与 fixture 同步；前端 `parseDanmakuItem`/`LegacyDanmakuItem`/`toLegacyDanmaku` 保留字段，`toDplayerDanmaku` 过滤高级弹幕；`createParts`/番剧/live 增加 `videoQuality`。
+- 资源：DPlayer 升级 1.27.1（sha256 `930AA94317D71F1459823CDA409DA8453078AF00FE405027C67932445EC997E8`）；fixture 弹幕新增 4 条高级样例（多帧、静态+移动、旋转/缩放/阴影/发光、Base64 图片、缺 advanced 的降级项）。
+
+**验证**：
+- 单测：前端 `npm test`（contract / sdk-contract / legacy 含播放器纯逻辑）；SDK `pytest -m 'not integration'` 308 passed、ruff/mypy（变更文件）通过。
+- 浏览器（ego + fixture 4174 + `.preview-real` 4175）：1340×794 下 `#player` 1340×794、video 1340×754、控制条 40px、底部弹幕条 40px 与线上截图一致；普通弹幕 20 条/真实库 577 条正常；高级弹幕多帧/静态停留/旋转/发光/图片均按时间渲染；暂停冻结、恢复继续；进度条拖动 seek 后高级弹幕按新时间重建；scenes 雪碧图预览（160×90，100 格索引）；倍速/音量/循环/设置面板与 localStorage 持久化；弹幕开关/不透明度/字号/速度/区域；只读按钮 toast 与发送禁用；引擎切换保留 `currentTime/paused/volume/muted/playbackRate/loop`、刷新记住、`?player=dplayer` 仅本页覆盖；下一 P → P2 缺片提示 → 返回 P1；直播 `LIVE`/“直播”/隐藏进度与倍速循环；1024 宽度布局无重叠；控制台 0 error/warning。
+- 桌面全屏：ego 无头环境 `requestFullscreen()` 被拒（按钮提示“当前环境不支持桌面全屏”），逻辑与 `fullscreenchange` 同步已实现，需真实浏览器手势人工复核；画中画实测可进入/退出。
+- 回填实测（测试账号 + `.preview-real` 临时副本）：`ac6430725` 拉取 577 条（type 0:577），dry-run → 实际写回 updated=1 → 再次运行 unchanged=1。

@@ -4,6 +4,7 @@ import {
   CONTRACT_SCHEMA,
   SAVER_TYPES,
   type AnyDetail,
+  type AdvancedDanmaku,
   type ArticleDetail,
   type BaseDetail,
   type CommentEntry,
@@ -469,15 +470,31 @@ function parseComments(value: unknown, url: string, type: SaverType, id: string)
   };
 }
 
+function parseAdvancedDanmaku(value: unknown): AdvancedDanmaku | null {
+  if (typeof value === 'string') {
+    try {
+      const parsed: unknown = JSON.parse(value);
+      return parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? (parsed as AdvancedDanmaku) : null;
+    } catch {
+      return null;
+    }
+  }
+  return value && typeof value === 'object' && !Array.isArray(value) ? (value as AdvancedDanmaku) : null;
+}
+
 function parseDanmakuItem(value: unknown, url: string, label: string): DanmakuItem {
   const obj = assertObject(value, url, label);
-  return {
+  const type = Number(obj.type) === 1 ? 1 : 0;
+  const item: DanmakuItem = {
     time_ms: requireNumber(obj, 'time_ms', url, `${label}.time_ms`),
     mode: requireNumber(obj, 'mode', url, `${label}.mode`),
     color: requireNumber(obj, 'color', url, `${label}.color`),
     size: requireNumber(obj, 'size', url, `${label}.size`),
     text: requireString(obj, 'text', url, `${label}.text`),
+    type,
   };
+  if (type === 1) item.advanced = parseAdvancedDanmaku(obj.advanced);
+  return item;
 }
 
 function parseDanmaku(value: unknown, url: string, type: SaverType, id: string, part?: number | string): DanmakuFile {

@@ -1,3 +1,5 @@
+@import './player-extra.css';
+
 /* 仅放原版 CSS 未覆盖到的播放器缺片占位，不引入新的全局 reset。 */
 .legacy-player-missing {
   position: absolute;

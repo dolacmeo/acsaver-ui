@@ -18,6 +18,41 @@ import { onlineResourcesEnabled, setOnlineResources } from '../src/legacy/online
 import { avatarFrameCandidates } from '../src/legacy/avatarFrames';
 import avatarFramesData from '../src/data/avatar_frames.json';
 import { formatCountAcfun, pos2time, slashDate, unix2datestr } from '../src/legacy/util';
+import {
+  PLAYER_ENGINE_KEY,
+  readEnginePreference,
+  resolvePlayerEngine,
+  writeEnginePreference,
+} from '../src/legacy/player/enginePreference';
+import {
+  DANMAKU_SETTINGS_KEY,
+  DEFAULT_DANMAKU_SETTINGS,
+  DEFAULT_PLAYER_SETTINGS,
+  loadDanmakuSettings,
+  loadPlayerSettings,
+  sanitizeDanmakuSettings,
+  sanitizePlayerSettings,
+  saveDanmakuSettings,
+  savePlayerSettings,
+} from '../src/legacy/player/playerSettings';
+import {
+  allocateTrack,
+  classifyMode,
+  colorToCss,
+  computeRollingX,
+  formatTime,
+  normalizeNormalDanmaku,
+  selectActiveKeys,
+  trackAvailableAt,
+} from '../src/legacy/player/danmakuNormal';
+import {
+  advancedTextStyle,
+  anchorOffset,
+  buildAdvancedKeyframes,
+  normalizeEasing,
+  transformOrigin,
+} from '../src/legacy/player/danmakuKeyframes';
+import { normalizeAdvancedDanmaku } from '../src/legacy/player/danmakuAdvanced';
 import type { CommentsFile, DanmakuFile } from '../src/api/types';
 
 // 显示格式：与原版 *Show / format* 字符串一致的规则
@@ -156,18 +191,27 @@ assert.equal(fs1.pages, 2);
 assert.equal(fs1.chains.length, 2);
 assert.equal(sliceFloorChains(floorFile, 2, 2).chains.length, 1);
 
-// 弹幕：新旧结构互转 + mode 映射
+// 弹幕：新旧结构互转 + mode 映射 + 高级弹幕字段保留/过滤
 const df: DanmakuFile = { schema: 1, type: 'video', id: 'v', part: 0, items: [
   { time_ms: 1500, mode: 1, color: 16777215, size: 25, text: 'a' },
   { time_ms: 2500, mode: 5, color: 255, size: 25, text: 'b' },
   { time_ms: 3500, mode: 4, color: 0, size: 25, text: 'c' },
   { time_ms: 4500, mode: 6, color: 1, size: 25, text: 'd' },
+  { time_ms: 5500, mode: 1, color: 16777215, size: 30, text: '', type: 1,
+    advanced: { content: '高级', contentType: 0, startTime: 5500, durationTime: 1000, animationFrames: [] } },
 ]};
 const legacy = toLegacyDanmaku(df);
-assert.equal(legacy?.length, 4);
+assert.equal(legacy?.length, 5);
 assert.equal(legacy?.[0].position, 1500);
 assert.equal(legacy?.[0].body, 'a');
+assert.equal(legacy?.[0].size, 25);
+assert.equal(legacy?.[0].type, 0);
+assert.equal(legacy?.[0].advanced, null);
+assert.equal(legacy?.[4].type, 1);
+assert.equal(legacy?.[4].size, 30);
+assert.equal(legacy?.[4].advanced?.content, '高级');
 const dp = toDplayerDanmaku(legacy!);
+assert.equal(dp.length, 4);
 assert.deepEqual(dp.map((x) => x.type), [0, 1, 2, 0]);
 assert.deepEqual(dp.map((x) => x.time), [1.5, 2.5, 3.5, 4.5]);
 
@@ -194,6 +238,8 @@ assert.equal(videoNoRaw.raw.createTime, unix2datestr(1543150325, 'date'));
 assert.equal(videoNoRaw.parts[0].videoUrl, '/media/video/4741185/4741185_480p.mp4');
 assert.equal(videoNoRaw.parts[0].posterUrl, '/media/video/4741185/cover.svg');
 assert.equal(videoNoRaw.parts[1].videoUrl, null);
+assert.equal(videoNoRaw.parts[0].videoQuality, '480P');
+assert.equal(videoNoRaw.parts[1].videoQuality, null);
 assert.equal(videoNoRaw.raw.channel.name, '综合舞蹈');
 const videoRaw = buildVideoView(baseVideo, {
   raw: { title: '标题', viewCountShow: '335.0万', danmakuCountShow: '2308', commentCountShow: '8109',
@@ -219,6 +265,7 @@ const baseBangumi: any = {
 const bg = buildBangumiView(baseBangumi, { raw: null, user: { href: '1', name: '搬运' } }, '/assets/img/defaultAvatar.jpg');
 assert.deepEqual(bg.raw.data.relatedBangumis, []);
 assert.equal(bg.raw.data.latestItem, '更新至第 2 话');
+assert.equal(bg.parts[0].videoQuality, '480P');
 assert.equal(bg.raw.data.playCountShow, '5.4万');
 assert.equal(bg.raw.data.stowCountShow, '321');
 assert.equal(bg.initialEpisode, '第 1 话');
@@ -278,6 +325,16 @@ try {
       return new Response(JSON.stringify({ schema: 1, type: 'video', id: '1', part: '0', items: [] }),
         { status: 200, headers: { 'Content-Type': 'application/json' } });
     }
+    if (url === '/data/video/2.0.danmaku.json') {
+      return new Response(JSON.stringify({ schema: 1, type: 'video', id: '2', part: 0, items: [
+        { time_ms: 10, mode: 1, color: 1, size: 25, text: 'n' },
+        { time_ms: 20, mode: 1, color: 1, size: 25, text: '', type: 1, advanced: { content: 'adv' } },
+        { time_ms: 30, mode: 1, color: 1, size: 25, text: '', type: 1, advanced: '{"content":"str"}' },
+        { time_ms: 40, mode: 1, color: 1, size: 25, text: '', type: 1, advanced: '{bad' },
+        { time_ms: 50, mode: 1, color: 1, size: 25, text: '', type: 1 },
+        { time_ms: 60, mode: 1, color: 1, size: 25, text: 't', type: 2 },
+      ] }), { status: 200, headers: { 'Content-Type': 'application/json' } });
+    }
     if (url === '/data/video/999.json') {
       return new Response(JSON.stringify({ schema: 2 }), { status: 200, headers: { 'Content-Type': 'application/json' } });
     }
@@ -287,6 +344,14 @@ try {
   assert.equal(migratedMember.type === 'member' ? migratedMember.member.profile.video_count : -1, 0);
   const danmaku = await fetchDanmaku('data/video/1.0.danmaku.json', 'video', '1', 0);
   assert.equal(danmaku.items.length, 0);
+  const dm2 = await fetchDanmaku('data/video/2.0.danmaku.json', 'video', '2', 0);
+  assert.equal(dm2.items[0].type, 0);
+  assert.equal(dm2.items[1].type, 1);
+  assert.equal(dm2.items[1].advanced?.content, 'adv');
+  assert.equal(dm2.items[2].advanced?.content, 'str');
+  assert.equal(dm2.items[3].advanced, null);
+  assert.equal(dm2.items[4].advanced, null);
+  assert.equal(dm2.items[5].type, 0);
   let rejected = false;
   try {
     await fetchDetail('video', '999');
@@ -300,4 +365,178 @@ try {
 }
 console.log('[api-parser] OK: migrated member profile, part coercion, schema mismatch error');
 
-console.log('[legacy-models] OK: formatting, emoticons, comments pagination, danmaku, models');
+
+// ---------- 播放器：引擎偏好 / 设置 / 弹幕纯逻辑 ----------
+function makeMemoryStorage() {
+  const map = new Map<string, string>();
+  return {
+    getItem(key: string) { return map.get(key) ?? null; },
+    setItem(key: string, value: string) { map.set(key, value); },
+    dump() { return map; },
+  };
+}
+const prefStore = makeMemoryStorage();
+assert.equal(readEnginePreference(prefStore), 'acplayer');
+writeEnginePreference('dplayer', prefStore);
+assert.equal(readEnginePreference(prefStore), 'dplayer');
+assert.equal(prefStore.dump().get(PLAYER_ENGINE_KEY), 'dplayer');
+prefStore.setItem(PLAYER_ENGINE_KEY, 'bogus');
+assert.equal(readEnginePreference(prefStore), 'acplayer');
+assert.equal(resolvePlayerEngine({ preferred: 'dplayer', hasVideo: true, dplayerAvailable: true }), 'dplayer');
+assert.equal(resolvePlayerEngine({ preferred: 'dplayer', hasVideo: true, dplayerAvailable: false }), 'native');
+assert.equal(resolvePlayerEngine({ preferred: 'acplayer', hasVideo: true, isFile: true }), 'native');
+assert.equal(resolvePlayerEngine({ hasVideo: false }), null);
+assert.equal(resolvePlayerEngine({ preferred: 'nope', hasVideo: true }), 'acplayer');
+assert.deepEqual(loadDanmakuSettings(prefStore), DEFAULT_DANMAKU_SETTINGS);
+saveDanmakuSettings({ enabled: false, opacity: 2, fontScale: 0.1, speedScale: 9, area: 33 as never }, prefStore);
+const ds = loadDanmakuSettings(prefStore);
+assert.equal(ds.enabled, false);
+assert.equal(ds.opacity, 1);
+assert.equal(ds.fontScale, 0.5);
+assert.equal(ds.speedScale, 2);
+assert.equal(ds.area, 100);
+assert.deepEqual(sanitizeDanmakuSettings({ area: 50, opacity: 0.25 }), { enabled: true, opacity: 0.25, fontScale: 1, speedScale: 1, area: 50 });
+assert.deepEqual(sanitizePlayerSettings({ autoPlay: true }), { autoPlay: true, autoNext: true });
+savePlayerSettings({ autoPlay: true, autoNext: false }, prefStore);
+assert.deepEqual(loadPlayerSettings(prefStore), { autoPlay: true, autoNext: false });
+assert.deepEqual(loadPlayerSettings(prefStore), { autoPlay: true, autoNext: false });
+prefStore.setItem(DANMAKU_SETTINGS_KEY, '{bad');
+assert.deepEqual(loadDanmakuSettings(prefStore), DEFAULT_DANMAKU_SETTINGS);
+prefStore.setItem('acsaver.playerSettings', '{bad');
+assert.deepEqual(loadPlayerSettings(prefStore), DEFAULT_PLAYER_SETTINGS);
+
+// 普通弹幕：过滤高级/空文本、排序、分类、颜色、时间、轨道与位置
+const normalItems = normalizeNormalDanmaku([
+  { danmakuId: 'a', userId: '', position: 500, body: '  滚动  ', mode: 1, color: 255, size: 25, type: 0, advanced: null },
+  { danmakuId: 'b', userId: '', position: 100, body: '高级', mode: 1, color: 1, size: 25, type: 1, advanced: {} },
+  { danmakuId: 'c', userId: '', position: 200, body: '', mode: 1, color: 1, size: 25, type: 0, advanced: null },
+  { danmakuId: 'd', userId: '', position: 100, body: '顶部', mode: 5, color: 16777215, size: 200, type: 0, advanced: null },
+]);
+assert.equal(normalItems.length, 2);
+assert.equal(normalItems[0].text, '顶部');
+assert.equal(normalItems[0].size, 100);
+assert.equal(normalItems[0].timeMs, 100);
+assert.equal(normalItems[1].timeMs, 500);
+assert.equal(classifyMode(1), 'scroll');
+assert.equal(classifyMode(6), 'reverse');
+assert.equal(classifyMode(5), 'top');
+assert.equal(classifyMode(4), 'bottom');
+assert.equal(classifyMode(7), 'scroll');
+assert.equal(classifyMode(3), 'bottom');
+assert.equal(classifyMode(2), 'top');
+assert.equal(colorToCss(255), '#0000ff');
+assert.equal(colorToCss(16777215), '#ffffff');
+assert.equal(formatTime(0), '00:00');
+assert.equal(formatTime(75), '01:15');
+assert.equal(formatTime(3661), '01:01:01');
+assert.equal(computeRollingX(0, 8000, 1000, 200, false), 1000);
+assert.equal(computeRollingX(4000, 8000, 1000, 200, false), 400);
+assert.equal(computeRollingX(8000, 8000, 1000, 200, false), -200);
+assert.equal(computeRollingX(0, 8000, 1000, 200, true), -200);
+assert.equal(computeRollingX(8000, 8000, 1000, 200, true), 1000);
+const avail = trackAvailableAt(1000, 8000, 200, 1000, 24);
+assert.ok(avail > 1000 && avail < 9000);
+assert.equal(allocateTrack([-Infinity, avail], 500), 0);
+assert.equal(allocateTrack([avail, 0], 1000), 1);
+assert.equal(allocateTrack([avail, avail], 1000), -1);
+const alive = selectActiveKeys(normalItems, 1000, () => 8000);
+assert.deepEqual(alive, [normalItems[0].key, normalItems[1].key]);
+assert.deepEqual(selectActiveKeys(normalItems, 9000, () => 8000), []);
+
+// 高级弹幕：关键帧 / 九宫格 / 缓动 / 文本样式
+assert.deepEqual(anchorOffset(0), { left: '0%', top: '0%' });
+assert.deepEqual(anchorOffset(4), { left: '-50%', top: '-50%' });
+assert.deepEqual(anchorOffset(8), { left: '-100%', top: '-100%' });
+assert.equal(transformOrigin(0), 'left top');
+assert.equal(transformOrigin(4), 'center center');
+assert.equal(transformOrigin(8), 'right bottom');
+assert.equal(normalizeEasing('linear'), 'linear');
+assert.equal(normalizeEasing('quadEaseIn'), 'cubic-bezier(0.55, 0.085, 0.68, 0.53)');
+assert.equal(normalizeEasing('cubic-bezier(0.1, 0.2, 0.3, 0.4)'), 'cubic-bezier(0.1, 0.2, 0.3, 0.4)');
+assert.equal(normalizeEasing('steps(4, end)'), 'steps(4, end)');
+assert.equal(normalizeEasing('evil; color:red'), 'linear');
+assert.equal(normalizeEasing(undefined), 'linear');
+
+const advInput = {
+  id: 'a1', content: 'hi', contentType: 0, startTime: 1000, durationTime: 999999,
+  zIndex: 500, anchor: 12,
+  wordStyle: {
+    font: 'SimHei;color:red', size: 9999, bold: true, stroke: true, color: 'red', blur: 500,
+    shadow: { x: 999, y: -999, color: 'rgb(1,2,3)', blur: 500 },
+    shine: { color: '#fff', blur: 10, size: 10 },
+  },
+  animationFrames: [
+    {
+      from: { pos: { x: -10, y: 150 }, rotate: { x: 99999 }, scale: { x: 0 } },
+      to: { pos: { x: 50, y: 50 }, rotate: { z: 45 } },
+      timingFunction: 'quadEaseIn', staticTime: 500, moveTime: 1500,
+    },
+    { from: {}, to: {}, timingFunction: 'bogus', staticTime: 0, moveTime: 1000 },
+  ],
+  rotate: { x: 1, y: 2, z: 3 }, scale: { x: 2, y: 2 },
+};
+const normAdv = normalizeAdvancedDanmaku(advInput);
+assert.ok(normAdv);
+assert.equal(normAdv!.content, 'hi');
+assert.equal(normAdv!.zIndex, 99);
+assert.equal(normAdv!.anchor, 8);
+assert.equal(normAdv!.durationTime, 3000);
+assert.equal(normAdv!.wordStyle.size, 500);
+assert.equal(normAdv!.wordStyle.color, '#ffffff');
+assert.equal(normAdv!.wordStyle.font, 'SimHeicolor:red');
+assert.equal(normAdv!.wordStyle.blur, 100);
+assert.equal(normAdv!.wordStyle.shadow?.x, 100);
+assert.equal(normAdv!.wordStyle.shadow?.y, -100);
+assert.equal(normAdv!.wordStyle.shadow?.blur, 100);
+assert.equal(normAdv!.wordStyle.shadow?.color, 'rgb(1,2,3)');
+assert.equal(normAdv!.wordStyle.shine?.blur, 10);
+assert.equal(normAdv!.wordStyle.shine?.size, 10);
+assert.equal(normAdv!.animationFrames.length, 2);
+assert.equal(normAdv!.animationFrames[0].from.pos.x, 0);
+assert.equal(normAdv!.animationFrames[0].from.pos.y, 100);
+assert.equal(normAdv!.animationFrames[0].from.rotate.x, 3600);
+assert.equal(normAdv!.animationFrames[0].from.scale.x, 0.01);
+assert.equal(normAdv!.animationFrames[0].to.rotate.z, 45);
+assert.equal(normAdv!.animationFrames[1].from.pos.x, 50);
+assert.equal(normAdv!.animationFrames[1].from.rotate.z, 45);
+const builtAdv = buildAdvancedKeyframes(normAdv!, { w: 1000, h: 500 }, 7);
+assert.equal(builtAdv.keyframeNames.length, 2);
+assert.equal(builtAdv.frameDurations[0], 2000);
+assert.equal(builtAdv.frameDurations[1], 1000);
+assert.equal(builtAdv.totalDuration, 3000);
+assert.ok(builtAdv.keyframeNames[0].startsWith('dg_7_'));
+assert.ok(builtAdv.keyframesCss.includes('@keyframes dg_7_'));
+assert.ok(builtAdv.keyframesCss.includes('25.0000%'));
+assert.ok(builtAdv.keyframesCss.includes('translate3d(0px, 500px, 0)'));
+assert.ok(builtAdv.keyframesCss.includes('translate3d(500px, 250px, 0)'));
+assert.ok(builtAdv.keyframesCss.includes('cubic-bezier(0.55, 0.085, 0.68, 0.53)'));
+assert.equal(builtAdv.transformOrigin, 'right bottom');
+const advStyle = advancedTextStyle(normAdv!);
+assert.equal(advStyle.fontSize, '500px');
+assert.equal(advStyle.fontWeight, 'bold');
+assert.equal(advStyle.filter, 'blur(100px)');
+assert.ok(advStyle.textShadow?.includes('rgb(0, 0, 0) 1px 0px 1px'));
+assert.ok(advStyle.textShadow?.includes('100px -100px 100px rgb(1,2,3)'));
+assert.ok(advStyle.textShadow?.includes('0px 0px 40px #fff'));
+assert.ok(advStyle.transform.includes('rotateZ(3deg)'));
+assert.ok(advStyle.transform.includes('scaleX(2)'));
+
+// 高级弹幕：非法输入降级
+const oneFrame = [{ from: { pos: { x: 0, y: 0 } }, to: { pos: { x: 50, y: 50 } }, moveTime: 1000 }];
+assert.equal(normalizeAdvancedDanmaku('{bad'), null);
+assert.equal(normalizeAdvancedDanmaku(null), null);
+assert.equal(normalizeAdvancedDanmaku({ content: '   ', animationFrames: oneFrame }), null);
+assert.equal(normalizeAdvancedDanmaku({ content: 'x', animationFrames: [] }), null);
+assert.equal(normalizeAdvancedDanmaku({ content: 'x', animationFrames: Array.from({ length: 21 }, () => oneFrame[0]) }), null);
+assert.equal(normalizeAdvancedDanmaku({ content: 'x', animationFrames: [{ from: {}, to: {} }] }), null);
+assert.equal(normalizeAdvancedDanmaku({ content: 'x', contentType: 1, animationFrames: oneFrame }), null);
+assert.equal(normalizeAdvancedDanmaku({ content: 'data:image/svg+xml;base64,AAA', contentType: 1, animationFrames: oneFrame }), null);
+const imgOk = normalizeAdvancedDanmaku({ content: 'data:image/png;base64,AAAA', contentType: 1, animationFrames: oneFrame });
+assert.ok(imgOk && imgOk.contentType === 1);
+const jsonOk = normalizeAdvancedDanmaku(JSON.stringify({ id: 'json-adv', content: 'x', animationFrames: oneFrame }));
+assert.ok(jsonOk && jsonOk.id === 'json-adv' && jsonOk.startTime === 0);
+assert.equal(jsonOk!.durationTime, 1000);
+const fallbackId = normalizeAdvancedDanmaku({ content: 'x', animationFrames: oneFrame }, 'dm-3');
+assert.equal(fallbackId?.id, 'dm-3');
+
+console.log('[legacy-models] OK: formatting, emoticons, comments pagination, danmaku, models, player');

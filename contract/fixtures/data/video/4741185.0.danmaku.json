@@ -115,6 +115,246 @@
       "color": 16744448,
       "size": 26,
       "text": "感谢观看示例视频！"
+    },
+    {
+      "time_ms": 1000,
+      "mode": 1,
+      "color": 16777215,
+      "size": 25,
+      "text": "",
+      "type": 1,
+      "advanced": {
+        "id": "fixture-adv-1",
+        "content": "高级弹幕·多帧",
+        "contentType": 0,
+        "startTime": 1000,
+        "durationTime": 6000,
+        "zIndex": 60,
+        "anchor": 0,
+        "wordStyle": {
+          "font": "SimHei",
+          "size": 36,
+          "bold": true,
+          "stroke": true,
+          "color": "#ffffff"
+        },
+        "animationFrames": [
+          {
+            "from": {
+              "pos": {
+                "x": 100,
+                "y": 25,
+                "z": 0
+              },
+              "rotate": {
+                "x": 0,
+                "y": 0,
+                "z": 0
+              },
+              "scale": {
+                "x": 1,
+                "y": 1,
+                "z": 1
+              }
+            },
+            "to": {
+              "pos": {
+                "x": 20,
+                "y": 25,
+                "z": 0
+              },
+              "rotate": {
+                "x": 0,
+                "y": 0,
+                "z": 0
+              },
+              "scale": {
+                "x": 1,
+                "y": 1,
+                "z": 1
+              }
+            },
+            "timingFunction": "linear",
+            "staticTime": 1000,
+            "moveTime": 3000
+          },
+          {
+            "from": {
+              "pos": {
+                "x": 20,
+                "y": 25,
+                "z": 0
+              },
+              "rotate": {
+                "x": 0,
+                "y": 0,
+                "z": 0
+              },
+              "scale": {
+                "x": 1,
+                "y": 1,
+                "z": 1
+              }
+            },
+            "to": {
+              "pos": {
+                "x": 60,
+                "y": 70,
+                "z": 0
+              },
+              "rotate": {
+                "x": 0,
+                "y": 0,
+                "z": 45
+              },
+              "scale": {
+                "x": 1.4,
+                "y": 1.4,
+                "z": 1
+              }
+            },
+            "timingFunction": "quadEaseInOut",
+            "staticTime": 0,
+            "moveTime": 2000
+          }
+        ],
+        "rotate": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        }
+      }
+    },
+    {
+      "time_ms": 2500,
+      "mode": 1,
+      "color": 16777215,
+      "size": 25,
+      "text": "",
+      "type": 1,
+      "advanced": {
+        "id": "fixture-adv-2",
+        "content": "居中旋转·发光阴影",
+        "contentType": 0,
+        "startTime": 2500,
+        "durationTime": 4000,
+        "zIndex": 70,
+        "anchor": 4,
+        "wordStyle": {
+          "font": "SimHei",
+          "size": 32,
+          "bold": true,
+          "stroke": true,
+          "color": "#ff2e2e",
+          "shadow": {
+            "x": 2,
+            "y": 2,
+            "color": "#000000",
+            "blur": 4
+          },
+          "shine": {
+            "color": "#ffcc00",
+            "blur": 2,
+            "size": 2
+          }
+        },
+        "animationFrames": [
+          {
+            "from": {
+              "pos": {
+                "x": 50,
+                "y": 50,
+                "z": 0
+              }
+            },
+            "to": {
+              "pos": {
+                "x": 50,
+                "y": 50,
+                "z": 0
+              }
+            },
+            "timingFunction": "linear",
+            "staticTime": 1000,
+            "moveTime": 3000
+          }
+        ],
+        "rotate": {
+          "x": 0,
+          "y": 0,
+          "z": 15
+        },
+        "scale": {
+          "x": 1.1,
+          "y": 1.1,
+          "z": 1
+        }
+      }
+    },
+    {
+      "time_ms": 4000,
+      "mode": 1,
+      "color": 16777215,
+      "size": 25,
+      "text": "",
+      "type": 1,
+      "advanced": {
+        "id": "fixture-adv-3",
+        "content": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=",
+        "contentType": 1,
+        "startTime": 4000,
+        "durationTime": 3000,
+        "zIndex": 40,
+        "anchor": 7,
+        "wordStyle": {
+          "size": 48,
+          "color": "#ffffff"
+        },
+        "animationFrames": [
+          {
+            "from": {
+              "pos": {
+                "x": 0,
+                "y": 80,
+                "z": 0
+              }
+            },
+            "to": {
+              "pos": {
+                "x": 100,
+                "y": 80,
+                "z": 0
+              }
+            },
+            "timingFunction": "linear",
+            "staticTime": 0,
+            "moveTime": 3000
+          }
+        ],
+        "rotate": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        }
+      }
+    },
+    {
+      "time_ms": 6000,
+      "mode": 1,
+      "color": 16777215,
+      "size": 25,
+      "text": "",
+      "type": 1
     }
   ]
 }

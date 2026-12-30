@@ -43,6 +43,11 @@ let loadSeq = 0;
 let danmakuSeq = 0;
 
 const currentPart = computed<AnyObj | null>(() => view.value?.parts?.[currentIndex.value] ?? null);
+const nextPartLabel = computed<string | null>(() => {
+  const parts = view.value?.parts as AnyObj[] | undefined;
+  const next = parts?.[currentIndex.value + 1];
+  return next ? String(next.label || next.title || '') : null;
+});
 const prevEnabled = computed(() => Boolean(commentsData.value) && commentPage.value > 1);
 const nextEnabled = computed(() => Boolean(commentsData.value) && commentPage.value < commentPages.value);
 const sourceHref = computed(() => (view.value ? `https://www.acfun.cn/bangumi/aa${view.value.id}` : 'https://www.acfun.cn'));
@@ -176,6 +181,9 @@ onMounted(() => {
             :danmaku="danmakuItems"
             :source-url="view.url"
             :error-text="currentPart?.error ?? ''"
+            :quality-label="currentPart?.videoQuality ?? null"
+            :next-label="nextPartLabel"
+            @next="selectPart(currentIndex + 1)"
           />
           <div class="video-description clearfix dark-style">
             <h1 class="title" id="bangumiTitle">

@@ -2,6 +2,8 @@
 
 日期：2026-12-30（研究阶段，未改播放器代码）
 
+> 2026-12-31 更新：研究结论已落地为 `docs/player-plan.md` v2 并完成实施（默认复刻 ACPlayer + DPlayer 1.27.1 + 原生三引擎、普通/高级弹幕、SDK 契约/回填、观影/网页全屏/全屏/画中画），实现与验证结果见 `docs/player-plan.md` §12 与 `docs/online-prototype-diff.md` §10。本文保留为研究取证记录；其中「本地 player.css 与线上规则体一致」应理解为覆盖全部线上规则，本地仍有 3 条布局差异（`.container-controls { bottom:40px }` 被注释、`.container-player` 缺 `z-index:2; overflow:visible`、`.video-status` bottom 100px vs 60px），已在 `src/styles/player-extra.css` 用 `#ACPlayer` 前缀覆盖修复。
+
 ## 0. 结论（TL;DR）
 
 - **DPlayer 最新版是 1.27.1（2023-01-22）**，本地是 1.27.0（2022-08-16）。1.27.0 → 1.27.1 只有补丁修复（去掉多余 rxjs、重复音量提示、切换清晰度提示未消失、错误提示不消失、事件透传、`bottm`→`bottom` 拼写），**没有新增任何功能**；DPlayer 自 2023 年后基本停更。升级可以做（低风险），但解决不了画中画/观影模式/高级弹幕需求。

@@ -43,6 +43,11 @@ let loadSeq = 0;
 let danmakuSeq = 0;
 
 const currentPart = computed<AnyObj | null>(() => view.value?.parts?.[currentIndex.value] ?? null);
+const nextPartLabel = computed<string | null>(() => {
+  const parts = view.value?.parts as AnyObj[] | undefined;
+  const next = parts?.[currentIndex.value + 1];
+  return next ? String(next.label || next.title || '') : null;
+});
 const breadcrumb = computed(() => {
   const channel = view.value?.raw?.channel as AnyObj | null | undefined;
   if (!channel) return null;
@@ -179,7 +184,7 @@ onMounted(() => {
   <OldErrorState v-if="errorMessage" :message="errorMessage" />
   <template v-else-if="view && detail">
     <SiteHeader variant="detail" :referer="view.url" :breadcrumb="breadcrumb" logo-href="/index.html" />
-    <div id="main" class="single-part" ref="mainRef">
+    <div id="main" :class="{ 'single-part': (view.parts?.length ?? 0) <= 1 }" ref="mainRef">
       <div id="main-content" class="clearfix" style="margin: 0 auto">
         <div class="left-column">
           <LegacyPlayer
@@ -192,6 +197,9 @@ onMounted(() => {
             :danmaku="danmakuItems"
             :source-url="view.url"
             :error-text="currentPart?.error ?? ''"
+            :quality-label="currentPart?.videoQuality ?? null"
+            :next-label="nextPartLabel"
+            @next="selectPart(currentIndex + 1)"
           />
           <div class="video-description clearfix dark-style">
             <h1 class="title">

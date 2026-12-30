@@ -1,0 +1,73 @@
+/* 播放器补充样式：所有覆盖线上/本地 player.css 的规则使用 #ACPlayer 前缀（页面 CSS 运行时后追加）。 */
+
+/* 1. 恢复线上被注释/遗漏的布局规则 */
+#ACPlayer .container-player { z-index: 2; overflow: visible; }
+#ACPlayer .container-player .container-controls { bottom: 40px; }
+#ACPlayer .container-controls .video-status { bottom: 60px; }
+
+/* 2. 高级弹幕基础（线上由 JS 注入） */
+.danmaku-g { line-height: 1; position: absolute; display: inline-block; transform-style: preserve-3d; will-change: transform; }
+.danmaku-g-preview { animation-play-state: running !important; }
+.danmaku-g-rendered-stage { position: absolute; left: 0; top: 0; right: 0; bottom: 40px; pointer-events: none; overflow: hidden; z-index: 1; font-family: Microsoft Yahei, STHeiti, Helvetica Neue, Helvetica, Arial, sans-serif; perspective: 1000px; -moz-perspective: 1000px; }
+.danmaku-g-paused .danmaku-g { animation-play-state: paused; }
+.danmaku-g-running .danmaku-g { animation-play-state: running; }
+.danmaku-g-invisible { visibility: hidden; }
+.danmaku-g .danmaku-g-text { position: relative; display: inline-block; line-height: 1; margin: 0; padding: 0; }
+.danmaku-g .danmaku-g-img { display: block; }
+
+/* 3. 普通弹幕项 */
+.danmaku-screen .danmaku-item { position: absolute; left: 0; top: 0; white-space: nowrap; pointer-events: none; will-change: transform; font-family: "Microsoft YaHei", "PingFang SC", sans-serif; text-shadow: 1px 1px 2px rgba(0, 0, 0, .8), 0 0 2px rgba(0, 0, 0, .6); }
+
+/* 4. 画中画按钮（本地新增） */
+#ACPlayer .container-controls .control-bar-top .box-right .pip { position: relative; width: 38px; }
+#ACPlayer .container-controls .control-bar-top .box-right .pip .pip-icon { display: block; width: 22px; height: 20px; background: center / contain no-repeat url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyMiIgaGVpZ2h0PSIyMCIgdmlld0JveD0iMCAwIDIyIDIwIj48cmVjdCB4PSIxIiB5PSIyIiB3aWR0aD0iMjAiIGhlaWdodD0iMTYiIHJ4PSIyIiBmaWxsPSJub25lIiBzdHJva2U9IiNmZmZmZmYiIHN0cm9rZS13aWR0aD0iMS42Ii8+PHJlY3QgeD0iMTAuNSIgeT0iMTAiIHdpZHRoPSI4IiBoZWlnaHQ9IjUuNSIgcng9IjEiIGZpbGw9IiNmZmZmZmYiLz48L3N2Zz4="); }
+#ACPlayer .container-controls .control-bar-top .box-right .pip.active .pip-icon { background-image: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyMiIgaGVpZ2h0PSIyMCIgdmlld0JveD0iMCAwIDIyIDIwIj48cmVjdCB4PSIxIiB5PSIyIiB3aWR0aD0iMjAiIGhlaWdodD0iMTYiIHJ4PSIyIiBmaWxsPSJub25lIiBzdHJva2U9IiNmZDRjNWMiIHN0cm9rZS13aWR0aD0iMS42Ii8+PHJlY3QgeD0iMTAuNSIgeT0iMTAiIHdpZHRoPSI4IiBoZWlnaHQ9IjUuNSIgcng9IjEiIGZpbGw9IiNmZDRjNWMiLz48L3N2Zz4="); }
+#ACPlayer .container-controls .control-bar-top .box-right .pip .tip-pip { position: absolute; display: none; bottom: 40px; text-align: center; background: rgba(21, 21, 21, 0.8); border-radius: 4px; line-height: 32px; height: 32px; opacity: 0.9; font-size: 14px; color: #FFFFFF; letter-spacing: 0; width: 116px; left: 50%; transform: translate(-50%); pointer-events: none; }
+#ACPlayer .container-controls .control-bar-top .box-right .pip:hover .tip-pip { display: block; }
+
+/* 5. 只读清晰度 / 只读输入 / 只读设置行 */
+#ACPlayer .container-controls .control-bar-top .box-right .quality.readonly { cursor: default; }
+#ACPlayer .container-controls .control-bar-bottom .input-area .wrap-go2login { display: block; }
+#ACPlayer .container-controls .control-bar-bottom .send-btn { pointer-events: none; }
+#ACPlayer .container-controls .control-bar-top .box-right .setting .setting-panel .setting-panel-content .setting-disabled span { font-size: 12px; color: #999; }
+#ACPlayer .container-controls .control-bar-top .box-right .setting .setting-panel .setting-panel-content .setting-disabled label { color: #999; }
+
+/* 6. 点击/触摸也能展开 hover 面板 */
+#ACPlayer .speed.show-panel .speed-panel,
+#ACPlayer .volume.show-panel .volume-panel { display: block; }
+
+/* 7. 直播时间标签 */
+#ACPlayer .container-player.live .container-controls .time-label { display: inline-flex; align-items: center; }
+#ACPlayer .container-player.live .container-controls .wrap-progress { display: none; }
+
+/* 8. 原生引擎 / DPlayer 引擎 / 观影模式页面级效果 */
+#ACPlayer .container-player.native-engine .container-video video { height: 100%; }
+#ACPlayer .container-player .native-cors-tip { position: absolute; left: 0; right: 0; bottom: 0; padding: 6px 12px; background: rgba(21, 21, 21, .8); color: #fff; font-size: 12px; line-height: 20px; z-index: 5; }
+#ACPlayer .container-player .native-cors-tip a { color: #6cb2ff; }
+#ACPlayer .container-player .control-bar-bottom p { margin: 0; padding-left: 12px; font-size: 12px; color: #666; line-height: 40px; }
+body.film-mode-lock { overflow: hidden; }
+body.web-fullscreen-lock { overflow: hidden; }
+.film-mode-backdrop { position: fixed; inset: 60px 0 0 0; z-index: 4; background: #000 center / cover no-repeat; filter: blur(40px) brightness(.45); transform: scale(1.08); pointer-events: none; }
+#ACPlayer .container-player.film-mode { position: fixed; top: 60px; left: 0; right: 0; bottom: 0; width: 100% !important; height: auto !important; z-index: 5; background: #000; }
+#ACPlayer .container-player:fullscreen { width: 100vw; height: 100vh; background: #000; }
+.film-end { position: absolute; inset: 0; z-index: 6; display: flex; align-items: center; justify-content: center; flex-direction: column; gap: 16px; background: rgba(0, 0, 0, .82); color: #fff; }
+.film-end-title { font-size: 18px; color: #fff; }
+.film-end-actions { display: flex; gap: 12px; }
+.film-end-btn { height: 34px; padding: 0 18px; border: 1px solid #fff; border-radius: 4px; background: transparent; color: #fff; font-size: 14px; cursor: pointer; }
+.film-end-btn.primary { border-color: #fd4c5c; background: #fd4c5c; }
+
+/* 9. 弹幕设置面板细节 */
+#ACPlayer .container-controls .control-bar-bottom .danmaku-setting .danmaku-setting-panel .danmaku-setting-panel-content.tab-filter .setting-panel-tab-title:after { left: 71%; }
+#ACPlayer .container-controls .control-bar-bottom .danmaku-setting .danmaku-setting-panel .danmaku-setting-panel-content .setting-panel-tab-title > div.active { color: #FD4C5C; }
+#ACPlayer .container-controls .control-bar-bottom .danmaku-setting .danmaku-setting-panel .danmaku-setting-panel-content .setting-panel-tab-filter .filter-placeholder { padding: 40px 20px; text-align: center; color: #999; font-size: 13px; line-height: 1.8; }
+#ACPlayer .container-controls .control-bar-bottom .danmaku-setting .danmaku-setting-panel .danmaku-setting-panel-content .setting-panel-tab-danmaku .btn-reset-danmaku-setting { left: 20px; }
+
+/* 10. 切换栏 / toast */
+.player-engine-bar { display: flex; align-items: center; gap: 8px; height: 36px; padding: 0 10px; box-sizing: border-box; border-top: 1px solid #f0f0f0; background: #fff; font-size: 12px; color: #666; }
+.player-engine-bar .pe-label { color: #666; }
+.player-engine-bar .pe-btn { height: 24px; padding: 0 10px; border: 1px solid #ddd; border-radius: 4px; background: #fff; color: #555; font-size: 12px; cursor: pointer; }
+.player-engine-bar .pe-btn.active { border-color: #fd4c5c; background: #fd4c5c; color: #fff; }
+.player-engine-bar .pe-btn:disabled { opacity: .5; cursor: not-allowed; }
+.player-engine-bar .pe-quality { margin-left: 8px; color: #999; }
+.player-engine-bar .pe-hint { margin-left: auto; color: #fd4c5c; }
+#ACPlayer .player-toast { position: absolute; left: 50%; bottom: 96px; transform: translateX(-50%); z-index: 30; pointer-events: none; padding: 6px 12px; border-radius: 4px; background: rgba(21, 21, 21, .85); color: #fff; font-size: 12px; }

@@ -1,6 +1,7 @@
 import { fetchDetail, fetchShard } from '../api/client';
 import { mediaUrl } from '../api/paths';
 import type {
+  AdvancedDanmaku,
   AnyDetail,
   ArticleDetail,
   CommentEntry,
@@ -209,6 +210,7 @@ function createParts(detail: VideoDetail, raw: AnyObj | null): AnyObj[] {
       posterUrl: coverUrl,
       videoWidth: part.video?.width ?? null,
       videoHeight: part.video?.height ?? null,
+      videoQuality: part.video?.quality ?? null,
     };
   });
 }
@@ -306,6 +308,7 @@ export function buildBangumiView(detail: VideoDetail, ctx: UpContext, avatarUrl:
       posterUrl: coverUrl,
       videoWidth: part.video?.width ?? null,
       videoHeight: part.video?.height ?? null,
+      videoQuality: part.video?.quality ?? null,
     };
   });
   const first = parts[0];
@@ -476,6 +479,7 @@ export function buildLiveView(detail: LiveDetail, raw: AnyObj | null): AnyObj {
       posterUrl: mediaUrl(detail.cover),
       videoWidth: null,
       videoHeight: null,
+      videoQuality: null,
       status: session.status,
       error: session.error ?? '',
       start_time: session.start_time,
@@ -651,6 +655,9 @@ export interface LegacyDanmakuItem {
   body: string;
   mode: number;
   color: number;
+  size: number;
+  type: number;
+  advanced: AdvancedDanmaku | null;
 }
 
 export function toLegacyDanmaku(file: DanmakuFile | null): LegacyDanmakuItem[] | null {
@@ -662,6 +669,9 @@ export function toLegacyDanmaku(file: DanmakuFile | null): LegacyDanmakuItem[] |
     body: item.text,
     mode: item.mode,
     color: item.color,
+    size: item.size,
+    type: item.type === 1 ? 1 : 0,
+    advanced: item.advanced ?? null,
   }));
 }
 
@@ -675,7 +685,7 @@ export interface DPlayerDanmaku {
 
 /** 新版 danmaku mode → DPlayer type（0 滚动 / 1 顶部 / 2 底部）。 */
 export function toDplayerDanmaku(items: LegacyDanmakuItem[]): DPlayerDanmaku[] {
-  return items.map((item) => {
+  return items.filter((item) => item.type !== 1).map((item) => {
     let type = 0;
     if (item.mode === 2 || item.mode === 5) type = 1;
     else if (item.mode === 3 || item.mode === 4) type = 2;

@@ -26,6 +26,11 @@ let loadSeq = 0;
 let danmakuSeq = 0;
 
 const currentSession = computed<AnyObj | null>(() => view.value?.sessions?.[currentIndex.value] ?? null);
+const nextSessionLabel = computed<string | null>(() => {
+  const sessions = view.value?.sessions as AnyObj[] | undefined;
+  const next = sessions?.[currentIndex.value + 1];
+  return next ? String(next.label || next.title || '') : null;
+});
 const avatarUrl = computed(() => String(view.value?.avatarUrl || '/assets/img/defaultAvatar.jpg'));
 
 async function loadDanmaku(session: AnyObj | null): Promise<void> {
@@ -126,6 +131,10 @@ function seekFromDanmaku(seconds: number): void {
             :danmaku="danmakuItems"
             :source-url="view.url"
             :error-text="currentSession?.error ?? ''"
+            :quality-label="null"
+            :next-label="nextSessionLabel"
+            :is-live="true"
+            @next="selectSession(currentIndex + 1)"
           />
           <div class="video-description clearfix dark-style">
             <h1 class="title">
